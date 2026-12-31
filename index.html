@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="نظام الإدخال والأرشفة الإلكترونية لمديرية النظافة - متوافق بالكامل مع نموذج KoboToolbox" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="مديرية النظافة" />
+  <title>نظام الإدخال والأرشفة الإلكترونية - مديرية النظافة</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M9 15l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">نظام الإدخال والأرشفة الإلكترونية - مديرية النظافة</div>
+          <div class="brand-sub">
+            <span>تطبيق متكامل مطابق لجميع خانات الكوبو</span>
+            <span class="kobo-pill">diwan_hr_archive_2026_v4</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div id="headerSessionBadge" class="session-badge hidden">
+          <span class="dot"></span>
+          <span id="headerSessionText"></span>
+        </div>
+        <button type="button" class="btn btn-ghost-light btn-sm" id="btnInstallApp">
+          📲 تثبيت / تنزيل التطبيق
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Navigation -->
+  <nav class="main-nav" aria-label="التنقل الرئيسي">
+    <div class="nav-inner">
+      <button type="button" class="nav-tab active" data-tab="dashboard">
+        📊 لوحة المعلومات
+      </button>
+      <button type="button" class="nav-tab" data-tab="form">
+        📝 إدخال / رفع معاملة
+      </button>
+      <button type="button" class="nav-tab" data-tab="records">
+        🗂️ سجل الأرشيف والعرض
+        <span class="nav-count" id="navRecordCount">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="io">
+        🔁 التنزيل والرفع (Excel / JSON / CSV)
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="app-main">
+
+    <!-- ===== TAB 1: DASHBOARD ===== -->
+    <section id="tab-dashboard" class="view-panel active">
+      <div class="hero-banner">
+        <div>
+          <h2>أهلاً بك في الأرشيف الرقمي لمديرية النظافة</h2>
+          <p>
+            يضم هذا التطبيق جميع أقسام وخانات مشروع الكوبو (توثيق الديوان، الصادر والوارد ومراسلات المدير، الذاتية والإجازات والمهمات، حركة الآليات بالحسابات التلقائية، وقسم النظافة الكامل) مع أمثلة تجريبية جاهزة، وخيارات كاملة لتنزيل ورفع البيانات بوضوح.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-ghost-light" onclick="switchTab('form')">➕ معاملة جديدة</button>
+          <button type="button" class="btn btn-ghost-light" onclick="switchTab('records')">👁️ عرض السجلات</button>
+          <button type="button" class="btn btn-ghost-light" onclick="switchTab('io')">⬇️ تنزيل / ⬆️ رفع</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <h3 class="mb-2" style="font-weight:800;font-size:1.05rem;">الأقسام الرئيسية (اضغط للدخول السريع أو الإضافة)</h3>
+      <div class="dept-grid" id="deptGrid"></div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🕒 أحدث المعاملات المرفوعة والمحفوظة</div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('records')">عرض الكل</button>
+          </div>
+          <div id="recentList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📈 توزيع السجلات والملخص الميداني</div>
+          </div>
+          <div class="card-body" id="statsBreakdown"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 2: ENTRY FORM ===== -->
+    <section id="tab-form" class="view-panel">
+      <div class="form-shell">
+
+        <div id="editingBanner" class="editing-banner hidden">
+          <span id="editingBannerText">أنت تقوم حالياً بتعديل سجل محفوظ.</span>
+          <button type="button" class="btn btn-outline btn-sm" id="btnCancelEdit">إلغاء التعديل وفتح سجل جديد</button>
+        </div>
+
+        <!-- Step 1: Welcome & PIN Auth Card -->
+        <div class="card auth-card">
+          <div class="card-header">
+            <div class="card-title">🔐 1. تسجيل الدخول وتحديد القسم (مطابق لقواعد صلاحيات الكوبو)</div>
+            <button type="button" class="btn btn-outline btn-sm" id="btnToggleDemoHints">إظهار / إخفاء رموز التجربة السريعة</button>
+          </div>
+          <div class="card-body">
+            <div class="note-info mb-3">
+              <strong>نظام الإدخال والأرشفة الإلكترونية - مديرية النظافة:</strong> يرجى اختيار القسم واسمك ثم إدخال رمز الدخول الشخصي. ستظهر حقول القسم المختار بعد التحقق من الصلاحية.
+            </div>
+
+            <div class="form-grid">
+              <div class="field span-2">
+                <label>اختر القسم التابع له: <span class="req-star">*</span></label>
+                <div class="option-pills" id="authDeptPills"></div>
+              </div>
+
+              <div class="field">
+                <label for="authEmployee">اختر اسمك (مُدخل البيانات): <span class="req-star">*</span></label>
+                <select id="authEmployee">
+                  <option value="">-- اختر اسمك --</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="authPin">أدخل رمز الدخول الشخصي: <span class="req-star">*</span></label>
+                <div class="input-with-action">
+                  <input type="password" id="authPin" inputmode="numeric" placeholder="أدخل الرمز المكون من 4 أرقام" autocomplete="off" />
+                  <button type="button" class="input-helper-btn" id="btnTogglePinVis">إظهار</button>
+                </div>
+                <span class="field-hint">يتحقق النظام من الرمز الشخصي وصلاحية الوصول للقسم المختار.</span>
+              </div>
+            </div>
+
+            <div id="demoQuickBox" class="mt-3">
+              <div class="text-sm text-muted" style="font-weight:700;">💡 أزرار دخول تجريبية سريعة (للاطلاع على شكل التطبيق وتجربة جميع الأقسام):</div>
+              <div class="demo-accounts-row" id="demoChips"></div>
+            </div>
+
+            <div id="authStatusBar" class="auth-status-bar idle">
+              <span>اختر القسم واسمك ثم أدخل الرمز الشخصي لإظهار حقول المعاملة.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Dynamic Department Form -->
+        <form id="koboForm" novalidate class="hidden">
+          <div id="dynamicFormContainer" class="form-shell"></div>
+
+          <div class="form-submit-bar mt-3">
+            <div class="text-sm text-muted">
+              تأكد من تعبئة الحقول المطلوبة (<span class="req-star">*</span>) ثم اضغط على زر الحفظ والرفع لتظهر المعاملة فوراً في سجل الأرشيف.
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline" id="btnResetCurrentForm">مسح الحقول</button>
+              <button type="button" class="btn btn-accent" id="btnPreviewDraft">معاينة قبل الرفع</button>
+              <button type="submit" class="btn btn-success btn-lg" id="btnSubmitForm">⬆️ حفظ ورفع المعاملة إلى الأرشيف</button>
+            </div>
+          </div>
+        </form>
+
+      </div>
+    </section>
+
+    <!-- ===== TAB 3: ARCHIVE & CLEAR DISPLAY ===== -->
+    <section id="tab-records" class="view-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🗂️ سجل الأرشيف والمعاملات المرفوعة</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <div class="view-switch">
+              <button type="button" id="btnViewTable" class="active">جدول</button>
+              <button type="button" id="btnViewCards">بطاقات</button>
+            </div>
+            <button type="button" class="btn btn-success btn-sm" id="btnQuickExportExcel">⬇️ تصدير Excel</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnQuickPrintAll">🖨️ طباعة القائمة</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('form')">➕ معاملة جديدة</button>
+          </div>
+        </div>
+
+        <div class="filters-bar">
+          <div class="field">
+            <label for="filterSearch">بحث سريع (رقم كتاب، مضمون، موظف، آلية...)</label>
+            <input type="text" id="filterSearch" placeholder="اكتب كلمة للبحث في جميع الحقول..." />
+          </div>
+          <div class="field">
+            <label for="filterDept">القسم</label>
+            <select id="filterDept">
+              <option value="">جميع الأقسام</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filterStatus">الحالة / الموافقة</label>
+            <select id="filterStatus">
+              <option value="">جميع الحالات</option>
+              <option value="approved">موافق عليه</option>
+              <option value="pending">قيد الدراسة / بانتظار الموافقة</option>
+              <option value="rejected">مرفوض</option>
+              <option value="in_progress">تم الارسال الى القسم المعني</option>
+              <option value="processed">حفظ</option>
+              <option value="good">حالة آلية: جيدة</option>
+              <option value="needs_maint">حالة آلية: بحاجة صيانة</option>
+              <option value="out_of_service">حالة آلية: معطلة</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filterDateFrom">من تاريخ</label>
+            <input type="date" id="filterDateFrom" />
+          </div>
+          <button type="button" class="btn btn-outline" id="btnClearFilters">مسح الفلاتر</button>
+        </div>
+
+        <div id="recordsMetaBar" style="padding:10px 20px;border-bottom:1px solid var(--border);font-size:0.84rem;color:var(--text-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <span id="recordsShownCount">0 سجل</span>
+          <span>اضغط على أي سجل أو زر "عرض" لمشاهدة كافة التفاصيل والمرفقات بشكل واضح.</span>
+        </div>
+
+        <div id="recordsTableContainer" class="table-wrap"></div>
+        <div id="recordsCardsContainer" class="records-cards-grid hidden"></div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 4: EXPORT / IMPORT / SYNC ===== -->
+    <section id="tab-io" class="view-panel">
+      <div class="hero-banner" style="background:linear-gradient(120deg,#0369a1 0%,#0f766e 100%);">
+        <div>
+          <h2>مركز التنزيل والرفع وإدارة البيانات</h2>
+          <p>
+            بعد إدخال المعلومات في التطبيق، يمكنك تنزيل السجلات بصيغة Excel متعددة الأوراق أو CSV أو نسخة احتياطية كاملة JSON مع الصور، كما يمكنك رفع أي ملف سابق لاستعراضه فوراً داخل التطبيق.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <span class="badge badge-teal" id="ioTotalBadge" style="font-size:0.9rem;padding:8px 14px;">إجمالي السجلات: 0</span>
+        </div>
+      </div>
+
+      <h3 class="mb-2" style="font-weight:800;">⬇️ خيارات التنزيل والتصدير</h3>
+      <div class="io-grid">
+        <div class="io-card">
+          <div class="io-card-icon" style="background:#dcfce7;color:#15803d;">📊</div>
+          <h3>تنزيل مصنف Excel متعدد الأوراق (.xls)</h3>
+          <p>يُنشئ ملف إكسل جاهز باللغة العربية من اليمين إلى اليسار يضم ورقة ملخص عام + ورقة مستقلة لكل قسم ونموذج فرعي بكافة خانات الكوبو.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-success" id="btnExportXlsAll">تنزيل كل السجلات (Excel)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnExportXlsFiltered">النتائج المفلترة فقط</button>
+          </div>
+        </div>
+
+        <div class="io-card">
+          <div class="io-card-icon" style="background:#e0f2fe;color:#0369a1;">📄</div>
+          <h3>تنزيل ملف CSV (UTF-8 بالعربي)</h3>
+          <p>ملف جدولي متوافق تماماً مع Microsoft Excel و Google Sheets ومعظم قواعد البيانات. يحتوي على كل الأعمدة مع الحفاظ على التشفير العربي الصحيح.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-accent" id="btnExportCsvAll">تنزيل ملف CSV</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnExportCsvTemplate">تنزيل قالب فارغ</button>
+          </div>
+        </div>
+
+        <div class="io-card">
+          <div class="io-card-icon" style="background:#ede9fe;color:#6d28d9;">💾</div>
+          <h3>نسخة احتياطية كاملة (JSON مع الصور)</h3>
+          <p>يحفظ جميع السجلات والبيانات المحسوبة والمرفقات المصورة كاملة في ملف واحد لنقلها إلى هاتف أو حاسوب آخر أو للرجوع إليها في أي وقت.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnExportJson">تنزيل نسخة JSON</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnPrintReport">🖨️ طباعة / حفظ PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="mb-2" style="font-weight:800;">⬆️ خيارات الرفع والاستيراد إلى التطبيق</h3>
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="dropzone" id="importDropzone">
+            <div style="font-size:2.4rem;margin-bottom:8px;">📤</div>
+            <h4>اسحب وأفلت ملف JSON أو CSV هنا، أو اضغط لاختيار ملف من جهازك</h4>
+            <p>يدعم استيراد النسخ الاحتياطية (JSON) أو جداول البيانات (CSV) — ستظهر معاينة واضحة للسجلات قبل إضافتها للأرشيف.</p>
+            <input type="file" id="importFileInput" accept=".json,.csv,application/json,text/csv" class="hidden" />
+            <button type="button" class="btn btn-accent" id="btnChooseImportFile">اختيار ملف للرفع</button>
+          </div>
+
+          <div id="importPreviewBox" class="hidden mt-3">
+            <div class="auth-status-bar ok" style="margin-top:0;">
+              <span id="importPreviewText"></span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-success btn-sm" id="btnConfirmImportMerge">إضافة / دمج مع السجلات الحالية</button>
+                <button type="button" class="btn btn-warning btn-sm" id="btnConfirmImportReplace">استبدال السجلات الحالية</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnCancelImport">إلغاء</button>
+              </div>
+            </div>
+            <div id="importPreviewTable" class="table-wrap mt-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="io-grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🧪 إدارة البيانات التجريبية والمسح</div>
+          </div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+            <p class="text-sm text-muted">يمكنك إعادة تحميل الـ 18 مثالاً التجريبياً التي تغطي كافة الأقسام والمعاملات، أو حذف الأمثلة التجريبية فقط للإبقاء على إدخالاتك الفعلية، أو مسح كامل البيانات.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="btnReloadSamples">🔄 إعادة تحميل الأمثلة التجريبية</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnRemoveSamplesOnly">حذف الأمثلة التجريبية فقط</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnClearAllData">🗑️ مسح جميع السجلات</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🌐 الربط مع خادم KoboToolbox (اختياري)</div>
+          </div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+            <p class="text-sm text-muted">للمطابقة مع مشروع الكوبو <code class="ltr">diwan_hr_archive_2026_v4</code>، يمكنك حفظ إعدادات خادمك أو نسخ حمولة الإدخالات بصيغة JSON القياسية لرفعها عبر API أو أداة Kobo.</p>
+            <div class="form-grid" style="gap:10px;">
+              <div class="field">
+                <label for="koboServerUrl">رابط خادم الكوبو</label>
+                <input type="text" id="koboServerUrl" class="ltr" placeholder="https://kf.kobotoolbox.org" />
+              </div>
+              <div class="field">
+                <label for="koboAssetId">مُعرّف النموذج (Asset UID)</label>
+                <input type="text" id="koboAssetId" class="ltr" placeholder="مثال: aBcDeFgHiJkLmN" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="btnSaveKoboSettings">حفظ الإعدادات</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnCopyKoboPayload">نسخ بيانات Kobo JSON</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-3">
+        <div class="card-header">
+          <div class="card-title">📲 كيف تنزّل وتثبّت التطبيق على الهاتف أو الحاسوب؟</div>
+        </div>
+        <div class="card-body" id="inlineInstallGuide"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Record Detail / Preview Modal -->
+  <div id="detailModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="detailModalTitle">تفاصيل المعاملة</h3>
+        <button type="button" class="modal-close" data-close-modal="detailModalBackdrop">&times;</button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+      <div class="modal-footer" id="detailModalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Install App Guide Modal -->
+  <div id="installModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📲 تنزيل وتثبيت التطبيق على جهازك</h3>
+        <button type="button" class="modal-close" data-close-modal="installModalBackdrop">&times;</button>
+      </div>
+      <div class="modal-body" id="installModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="installModalBackdrop">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="lightboxBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:920px;background:#0f172a;">
+      <div class="modal-header" style="background:#0f172a;color:#fff;border-color:#1e293b;">
+        <h3 id="lightboxTitle" style="color:#fff;">معاينة المرفق</h3>
+        <button type="button" class="modal-close" data-close-modal="lightboxBackdrop">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align:center;background:#020617;">
+        <img id="lightboxImg" src="" alt="مرفق مكبر" style="max-width:100%;max-height:74vh;border-radius:8px;" />
+      </div>
+      <div class="modal-footer" style="background:#0f172a;border-color:#1e293b;">
+        <a id="lightboxDownload" class="btn btn-success btn-sm" download="attachment.png">⬇️ تنزيل الصورة</a>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="lightboxBackdrop">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="choices.js"></script>
+  <script src="samples.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
