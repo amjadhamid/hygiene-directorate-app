@@ -1,0 +1,547 @@
+// جميع القوائم والخيارات المستخرجة حرفياً من ملف الكوبو (diwan_hr_archive_2026_v4)
+window.KOBO_META = {
+  id_string: 'diwan_hr_archive_2026_v4',
+  style: 'theme-grid',
+  default_language: 'Arabic (ar)',
+  title: 'نظام الإدخال والأرشفة الإلكترونية - مديرية النظافة',
+  subtitle: 'إدارة المراسلات والديوان، الذاتية، حركة الآليات، وقسم النظافة'
+};
+
+window.KOBO_CHOICES = {
+  dept_list: [
+    { name: 'diwan_docs', label: 'توثيق المراسلات مع الديوان', short: 'توثيق الديوان', icon: 'file-check', color: '#0f766e' },
+    { name: 'diwan', label: 'الديوان (صادر ووارد مراسلات داخلية)', short: 'الديوان', icon: 'inbox', color: '#0369a1' },
+    { name: 'hr', label: 'الذاتية (إجازات ومهمات)', short: 'الذاتية', icon: 'users', color: '#7c3aed' },
+    { name: 'fleet', label: 'حركة الآليات', short: 'حركة الآليات', icon: 'truck', color: '#b45309' },
+    { name: 'hygiene', label: 'قسم النظافة', short: 'قسم النظافة', icon: 'sparkles', color: '#15803d' }
+  ],
+
+  lx9ad87: [
+    { name: 'alaa_ahmad', label: 'علاء أحمد الأحمد', pin: '3411', allowed_depts: ['diwan_docs', 'diwan', 'hr', 'fleet', 'hygiene'] },
+    { name: 'alaa_qasem', label: 'علاء يوسف قاسم', pin: '5076', allowed_depts: ['fleet'] },
+    { name: 'aya_abboud', label: 'آية حبيب عبود', pin: '8540', allowed_depts: ['hr'] },
+    { name: 'amjad_hamid', label: 'أمجد عارف حميد', pin: '4876', allowed_depts: ['diwan_docs', 'diwan', 'hr', 'fleet', 'hygiene'] },
+    { name: 'hala_jamaan', label: 'هلا جمعان', pin: '3164', allowed_depts: ['diwan_docs', 'diwan'] },
+    { name: 'romuz_assaf', label: 'رموز أبو عساف', pin: '5589', allowed_depts: ['hygiene'] },
+    { name: 'bashar_salame', label: 'بشار سلامة', pin: '7229', allowed_depts: ['hygiene'] }
+  ],
+
+  diwan_type_list: [
+    { name: 'out', label: 'سجل صادر' },
+    { name: 'in', label: 'سجل وارد' },
+    { name: 'internal_mgr', label: 'مراسلات داخلية للمدير' }
+  ],
+
+  out_mail_kind_list: [
+    { name: 'dir_out', label: 'صادر من المديرية بدون اساس' },
+    { name: 'memo', label: 'صادر من المديرية بموجب اساس' },
+    { name: 'tech_vice_gov', label: 'مذكرات' },
+    { name: 'else', label: 'اخرى' }
+  ],
+
+  entity_list: [
+    { name: '1', label: 'السيد المحافظ' },
+    { name: '2', label: 'معاون المحافظ للشؤون الفنية' },
+    { name: '3', label: 'معاون المحافظ للشؤون الادارية' },
+    { name: '4', label: 'الامين العام' },
+    { name: '5', label: 'مديرية التنمية الإدارية' },
+    { name: '6', label: 'مديرية المالية' },
+    { name: '7', label: 'مديرية القانونية' },
+    { name: '8', label: 'مديرية المجالس' },
+    { name: '9', label: 'شعبة الآليات' },
+    { name: '10', label: 'مكتب التعاون الدولي' },
+    { name: '11', label: 'مديرية الخدمات الفنية' },
+    { name: '12', label: 'جهة أخرى (تحديد يدوي)' },
+    { name: '13', label: 'ادارة المنطقة' },
+    { name: '14', label: 'وزارة الادارة المحلية' },
+    { name: '15', label: 'محافظه دمشق' }
+  ],
+
+  au8wl73: [
+    { name: '1', label: 'السيد المحافظ' },
+    { name: '2', label: 'معاون المحافظ للشؤون الفنية' },
+    { name: '3', label: 'معاون المحافظ للشؤون الادارية' },
+    { name: '4', label: 'الامين العام' },
+    { name: '5', label: 'مديرية التنمية الإدارية' },
+    { name: '6', label: 'مديرية المالية' },
+    { name: '7', label: 'مديرية القانونية' },
+    { name: '8', label: 'مديرية المجالس' },
+    { name: '9', label: 'شعبة الآليات' },
+    { name: '10', label: 'مكتب التعاون الدولي' },
+    { name: '11', label: 'مديرية الخدمات الفنية' },
+    { name: '12', label: 'جهة أخرى (تحديد يدوي)' },
+    { name: '13', label: 'ادارة المنطقة' },
+    { name: '14', label: 'محافظه دمشق' },
+    { name: '15', label: 'وزارة الادارة المحلية' }
+  ],
+
+  cn5qu29: [
+    { name: '1', label: 'قطنا' },
+    { name: '2', label: 'النبك ويبرود' },
+    { name: '3', label: 'داريا' },
+    { name: '4', label: 'القطيفة' },
+    { name: '5', label: 'الغوطة الشرقية' },
+    { name: '6', label: 'الكسوة وجنوب دمشق' },
+    { name: '7', label: 'الزبداني' },
+    { name: '8', label: 'قدسيا' },
+    { name: '9', label: 'التل' }
+  ],
+
+  qy4cj07: [
+    { name: '1', label: 'قطنا' },
+    { name: '2', label: 'الصبورة' },
+    { name: '3', label: 'جديدة عرطوز' },
+    { name: '4', label: 'رخلة' },
+    { name: '5', label: 'قلعة جندل' },
+    { name: '6', label: 'بقعسم' },
+    { name: '7', label: 'منشية خان الشيح' },
+    { name: '8', label: 'دروشا' },
+    { name: '9', label: 'مزرعة النفور' },
+    { name: '10', label: 'عرطوز' },
+    { name: '11', label: 'ضاحية يوسف العظمة' },
+    { name: '12', label: 'مزرعة بيت جن' },
+    { name: '13', label: 'حينة' },
+    { name: '14_1', label: 'عرنة' },
+    { name: '15', label: 'دربل' },
+    { name: '16', label: 'كفر حور' },
+    { name: '17', label: 'دير ماكر' },
+    { name: '18', label: 'دورين' },
+    { name: '19', label: 'بيت سابر' },
+    { name: '20', label: 'سعسع' },
+    { name: '21', label: 'بيت تيما' },
+    { name: '22', label: 'كناكر' }
+  ],
+
+  ic6ep98: [
+    { name: '1', label: 'يبرود' },
+    { name: '2', label: 'رأس المعرة' },
+    { name: '3', label: 'عسال الورد' },
+    { name: '4', label: 'الجبة' },
+    { name: '5', label: 'رأس العين' },
+    { name: '6', label: 'الصرخة' },
+    { name: '7', label: 'المشرّفة' },
+    { name: '8', label: 'السحل' },
+    { name: '9', label: 'القسطل' },
+    { name: '10', label: 'المراح' },
+    { name: '11', label: 'النبك' },
+    { name: '12', label: 'دير عطية' },
+    { name: '13', label: 'قارة' },
+    { name: '14', label: 'الجراجير' }
+  ],
+
+  uz0rb92: [
+    { name: '1', label: 'داريا' },
+    { name: '2', label: 'معضمية الشام' },
+    { name: '3', label: 'الحجر الأسود' },
+    { name: '4', label: 'صحنايا' },
+    { name: '5', label: 'أشرفية صحنايا' },
+    { name: '6', label: 'ضاحية السلام' }
+  ],
+
+  la84i09: [
+    { name: '1', label: 'الدريج' },
+    { name: '2', label: 'التل' },
+    { name: '3', label: 'صيدنايا' },
+    { name: '4', label: 'منين' },
+    { name: '5', label: 'حلبون' },
+    { name: '6', label: 'حفير الفوقا' },
+    { name: '7', label: 'بدا' },
+    { name: '8', label: 'رنكوس' },
+    { name: '9', label: 'معربا' },
+    { name: '10', label: 'تلفيتا' },
+    { name: '11', label: 'عكوبر' },
+    { name: '12', label: 'معرة صيدنايا' },
+    { name: '13', label: 'حوش عرب' }
+  ],
+
+  ev7ym58: [
+    { name: '1', label: 'الزبداني' },
+    { name: '2', label: 'مضايا' },
+    { name: '3', label: 'سرغايا' },
+    { name: '4', label: 'بلودان' },
+    { name: '5', label: 'الروضة' },
+    { name: '6', label: 'عين حور' },
+    { name: '7', label: 'بقين' },
+    { name: '8', label: 'هريرة' }
+  ],
+
+  ds4zp63: [
+    { name: '1', label: 'معضمية القلمون' },
+    { name: '2', label: 'القطيفة' },
+    { name: '3', label: 'الرحيبة' },
+    { name: '4', label: 'جيرود' },
+    { name: '5', label: 'معلولا' },
+    { name: '6', label: 'حلا' },
+    { name: '7', label: 'جبعدين' },
+    { name: '8', label: 'التواني' },
+    { name: '9', label: 'الناصرية' },
+    { name: '10', label: 'عين التينة' }
+  ],
+
+  xw32o64: [
+    { name: '1', label: 'قدسيا' },
+    { name: '2', label: 'قدسيا الجديدة' },
+    { name: '3', label: 'الهامة' },
+    { name: '4', label: 'عين الفيجة' },
+    { name: '5', label: 'قرى  الشام' },
+    { name: '6', label: 'جديدة الوادي' },
+    { name: '7', label: 'ضاحية الفردوس' },
+    { name: '8', label: 'الديماس' },
+    { name: '9', label: 'كفير يابوس' },
+    { name: '10', label: 'كفير الزيت' },
+    { name: '11', label: 'دير قانون' },
+    { name: '12', label: 'دير مقرن' },
+    { name: '13', label: 'إفرة' },
+    { name: '14', label: 'سوق وادي بردى' }
+  ],
+
+  xb0yh66: [
+    { name: '1', label: 'شبعا' },
+    { name: '2', label: 'المليحة' },
+    { name: '3', label: 'زبدين' },
+    { name: '4', label: 'دير العصافير' },
+    { name: '5', label: 'حتيتة التركمان' },
+    { name: '6', label: 'سقبا' },
+    { name: '7', label: 'كفر بطنا' },
+    { name: '8', label: 'جسرين' },
+    { name: '9', label: 'حزة' },
+    { name: '10', label: 'بيت سوا' },
+    { name: '11', label: 'عين ترما' },
+    { name: '12', label: 'حمورة' },
+    { name: '13', label: 'دوما' },
+    { name: '14_1', label: 'الضمير' },
+    { name: '15', label: 'حرستا' },
+    { name: '16', label: 'عربين' },
+    { name: '17', label: 'زملكا' },
+    { name: '18', label: 'حوش الضواهرة' },
+    { name: '19', label: 'الشيفونية' },
+    { name: '20', label: 'الريحان' },
+    { name: '21', label: 'أوتايا' },
+    { name: '22', label: 'عدرا' },
+    { name: '23', label: 'ضاحية عدرا العمالية' },
+    { name: '24', label: 'ميدعا' },
+    { name: '25', label: 'حفير التحتا' },
+    { name: '26', label: 'مديرا' },
+    { name: '27', label: 'ضاحية الشام' },
+    { name: '28', label: 'مسرابا' },
+    { name: '29', label: 'العتيبة' },
+    { name: '30', label: 'حران العواميد' },
+    { name: '31', label: 'الباركة' },
+    { name: '32', label: 'العبادة' },
+    { name: '33', label: 'جديدة الخاص' },
+    { name: '34', label: 'الكفرين' },
+    { name: '35', label: 'البلالية' },
+    { name: '36', label: 'القيسا' },
+    { name: '37', label: 'القاسمية' },
+    { name: '38', label: 'مرج السلطان' },
+    { name: '39', label: 'الجربا' },
+    { name: '40', label: 'ميدعاني' },
+    { name: '41', label: 'دير سلمان' },
+    { name: '42', label: 'الغزلانية' },
+    { name: '43', label: 'قرحتا' },
+    { name: '44', label: 'الغسولة' },
+    { name: '45', label: 'الهيجانة' },
+    { name: '46', label: 'ضاحية العاملين بالمطار' },
+    { name: '47', label: 'البيطارية' },
+    { name: '48', label: 'عين التينة' },
+    { name: '49', label: 'حوش نصري' },
+    { name: '50', label: 'جرمانا' }
+  ],
+
+  hd1ct99: [
+    { name: '1', label: 'جرمانا' },
+    { name: '2', label: 'السيدة زينب' },
+    { name: '3', label: 'ببيلا' },
+    { name: '4', label: 'يلدا' },
+    { name: '5', label: 'بيت سحم' },
+    { name: '6', label: 'الحرجلة' },
+    { name: '7', label: 'العادلية' },
+    { name: '8', label: 'دير علي' },
+    { name: '9', label: 'الكسوة' },
+    { name: '10', label: 'زاكية' },
+    { name: '11', label: 'البويضة' },
+    { name: '12', label: 'الحسينية' },
+    { name: '13', label: 'حجيرة' },
+    { name: '14_1', label: 'السبينة' },
+    { name: '15', label: 'عقربا' },
+    { name: '16', label: 'خيار الدنون' },
+    { name: '17', label: 'الطيبة' },
+    { name: '18', label: 'المقلبية' },
+    { name: '19', label: 'الزريقية' },
+    { name: '20', label: 'الدير خبية' }
+  ],
+
+  out_workflow_list: [
+    { name: 'visa_dept', label: 'تأشيرة من قبل القسم المعني' },
+    { name: 'sign_dir', label: 'توقيع السيد المدير' },
+    { name: 'reg_out', label: 'تسجيل في سجل الصادر' },
+    { name: 'hard_copy', label: 'نسخة ورقية' },
+    { name: 'soft_copy', label: 'نسخة إلكترونية' }
+  ],
+
+  ui0id99: [
+    { name: '&', label: '2 نسخة موقعة تذهب إلى المحافظة (من قبل المراسل) للكتب خارج المحافظة' },
+    { name: 'é', label: '1 نسخة الى المحافظة حصرا للكتب الداخلية' },
+    { name: '"', label: 'نسخة موقعة للقسم المعني' },
+    { name: "'", label: 'نسخة الكترونية  ( سكانر )' }
+  ],
+
+  wa47w14: [
+    { name: '&', label: '2 نسخة موقعة تذهب إلى المحافظة (من قبل المراسل) للكتب خارج المحافظة' },
+    { name: 'é', label: '1 نسخة الى المحافظة حصرا للكتب الداخلية' },
+    { name: '"', label: 'نسخة موقعة للقسم المعني' },
+    { name: "'", label: 'نسخة الكترونية  ( سكانر )' }
+  ],
+
+  xs8hj46: [
+    { name: '&', label: 'كتاب' },
+    { name: 'é', label: 'صورة' }
+  ],
+
+  in_status_list: [
+    { name: 'in_progress', label: 'تم الارسال الى القسم المعني' },
+    { name: 'processed', label: 'حفظ' }
+  ],
+
+  ye8hi73: [
+    { name: '&', label: 'شعبة الاليات' },
+    { name: 'é', label: 'شعبة النظافة' }
+  ],
+
+  internal_mgr_type_list: [
+    { name: 'decision', label: 'قرار' },
+    { name: 'circular', label: 'تعميم' },
+    { name: 'committee', label: 'تشكيل لجنة' },
+    { name: 'commencement', label: 'امر مباشرة' },
+    { name: 'assignment', label: 'تكليف' },
+    { name: 'written_warning', label: 'انذار خطي' },
+    { name: 'written_notice', label: 'تنبيه خطي' },
+    { name: '&AUTOMATIC', label: 'توقيع محاضر' },
+    { name: 'éAUTOMATIC', label: 'اخرى' }
+  ],
+
+  hr_type_list: [
+    { name: 'admin_leave', label: 'إجازات إدارية' },
+    { name: 'hourly_leave', label: 'إجازات ساعية' },
+    { name: 'daily_mission', label: 'مهمات يومية' }
+  ],
+
+  emp_list: [
+    { name: 'ramouz', label: 'رموز أبو عساف' },
+    { name: 'alaa_qasem', label: 'علاء قاسم' },
+    { name: 'bashar_salama', label: 'بشار سلامة' },
+    { name: 'tabarak', label: 'تبارك سرية' },
+    { name: 'emp_01', label: 'لؤي مصطفى محمود' },
+    { name: 'emp_02', label: 'علاء احمد الأحمد' },
+    { name: 'emp_05', label: 'حسن احمد القادري' },
+    { name: 'emp_06', label: 'عبدالله ناصر غزيل' },
+    { name: 'emp_08', label: 'مريم ماجد القدور' },
+    { name: 'emp_09', label: 'اية حبيب عبود' },
+    { name: 'emp_10', label: 'امجد عارف حميد' },
+    { name: 'emp_11', label: 'محمد خالد مبارك' },
+    { name: 'emp_12', label: 'محمد ديب عمر خليل' },
+    { name: 'emp_13', label: 'عبدالله عوض العوض' },
+    { name: 'emp_14', label: 'وضاح عثمان حمدان' },
+    { name: 'emp_15', label: 'ياسر محمد بشير الشيخ' },
+    { name: 'emp_16', label: 'خلدون احمد غياض' },
+    { name: 'emp_17', label: 'عمر احمد الأحمد' },
+    { name: 'emp_18', label: 'وليد حسين القادري' },
+    { name: 'emp_19', label: 'محمد وائل مدلل' },
+    { name: 'emp_20', label: 'محمد عبد الوهاب صالح' },
+    { name: 'emp_21', label: 'علي حسن محمود' },
+    { name: 'emp_22', label: 'سهيل خالد دوكان' },
+    { name: 'emp_23', label: 'ادريس خالد حميد' },
+    { name: 'emp_24', label: 'هيثم علي الرحيل' },
+    { name: 'emp_25', label: 'قاسم محمد المصري' },
+    { name: 'emp_26', label: 'يوسف حسين القادري' },
+    { name: 'emp_27', label: 'حسين احمد الرحيل' },
+    { name: 'emp_28', label: 'إبراهيم خالد ناعسة' },
+    { name: 'emp_29', label: 'سليمان خالد الخطيب' },
+    { name: 'emp_30', label: 'حسين علي العبيد' },
+    { name: 'emp_31', label: 'عادل احمد محمد' },
+    { name: 'emp_32', label: 'ايهم محمد صالح' },
+    { name: 'emp_34', label: 'نوار انوار هليل' },
+    { name: 'emp_35', label: 'هلا جمعان' },
+    { name: 'other_emp', label: 'موظف آخر / عقود' }
+  ],
+
+  leave_type_list: [
+    { name: 'regular', label: 'عادية' },
+    { name: 'sick', label: 'صحية (تقرير طبي مصدق)' },
+    { name: 'maternity', label: 'أمومة (بيان ولادة)' },
+    { name: 'nursing', label: 'ساعة رضاعة (بيان ولادة)' },
+    { name: 'death', label: 'وفاة (تقرير وفاة)' },
+    { name: 'hajj', label: 'حج / عمرة' },
+    { name: 'unpaid', label: 'بلا أجر (تخصم من الراتب)' },
+    { name: 'marriage', label: 'زواج - خمسة أيام (شهادة زواج)' }
+  ],
+
+  sick_approval_list: [
+    { name: 'health_dir', label: 'مديرية الصحة' },
+    { name: 'workers_committee', label: 'لجنة العاملين في المحافظة' }
+  ],
+
+  sig_list: [
+    { name: 'applicant', label: 'توقيع صاحب الطلب' },
+    { name: 'vice_director', label: 'توقيع المعاون' },
+    { name: 'director', label: 'توقيع المدير' }
+  ],
+
+  ze1ua86: [
+    { name: 'sun', label: 'الأحد' },
+    { name: 'mon', label: 'الاثنين' },
+    { name: 'tue', label: 'الثلاثاء' },
+    { name: 'wed', label: 'الأربعاء' },
+    { name: 'thu', label: 'الخميس' },
+    { name: 'fri', label: 'الجمعة' },
+    { name: 'sat', label: 'السبت' }
+  ],
+
+  vehicle_list: [
+    { name: 'bobcat_maxwell', label: 'بوك ماكس ويل', plate: '890/4122' },
+    { name: 'trax_mid_volvo', label: 'تركس وسط فولفو', plate: '890/4121' },
+    { name: 'trax_large_exigima', label: 'تركس كبير اكسيجيما', plate: 'مصادرات' },
+    { name: 'comp_merc_green', label: 'ضاغطة مرسيدس خضراء', plate: '895/1367' },
+    { name: 'comp_merc_blue', label: 'ضاغطة مرسيدس زرقاء', plate: '859/1369' },
+    { name: 'comp_merc_white', label: 'ضاغطة مرسيدس بيضاء', plate: '895/2276' },
+    { name: 'comp_volvo_navy', label: 'ضاغطة فولفو كحلي', plate: '895/6202' },
+    { name: 'comp_foton_white', label: 'ضاغطة فتون بيضاء', plate: 'قيد التنمير' },
+    { name: 'comp_dongfeng', label: 'ضاغطة دونغ كونغ', plate: 'قيد التنمير' },
+    { name: 'dump_merc_grey', label: 'قلاب مرسيدس رمادي', plate: 'قيد التنمير' },
+    { name: 'dump_volvo_yellow', label: 'قلاب فولفو اصفر', plate: '61/93787' }
+  ],
+
+  driver_list: [
+    { name: 'idris_hamed', label: 'ادريس حميد' },
+    { name: 'hussein_obaid', label: 'حسين عبيد' },
+    { name: 'adel_mohamed', label: 'عادل محمد' },
+    { name: 'suhail_doukan', label: 'سهيل دوكان' },
+    { name: 'sulaiman_khatib', label: 'سليمان الخطيب' },
+    { name: 'ali_mahmoud', label: 'علي محمود' },
+    { name: 'qasem_masri', label: 'قاسم المصري' },
+    { name: 'haitham_rahil', label: 'هيثم الرحيل' },
+    { name: 'hussein_rahil', label: 'حسين الرحيل' },
+    { name: 'other_driver', label: 'سائق آخر / جديد (تحديد يدوي)' }
+  ],
+
+  fuel_source_list: [
+    { name: 'gov_card', label: 'بطاقة حكومية' },
+    { name: 'admin_unit', label: 'وحدة إدارية' },
+    { name: 'directorate_tank', label: 'خزان المديرية' },
+    { name: 'gas_station', label: 'كازية' }
+  ],
+
+  tech_status_list: [
+    { name: 'good', label: 'جيدة' },
+    { name: 'needs_maint', label: 'بحاجة صيانة' },
+    { name: 'out_of_service', label: 'معطلة' }
+  ],
+
+  hygiene_type_list: [
+    { name: 'worker_hiring', label: 'تعيين عمال' },
+    { name: 'financial_grant', label: 'إعانة مالية' },
+    { name: 'gov_out_processed', label: 'صادر المحافظة (كتب تمت معالجتها)' },
+    { name: 'containers_need', label: 'حاجة حاويات' },
+    { name: 'est_boq', label: 'كشوف تقديرية (له أساس أو ليس له أساس)' }
+  ],
+
+  approval_status_list: [
+    { name: 'approved', label: 'موافق عليه' },
+    { name: 'pending', label: 'قيد الدراسة / بانتظار الموافقة' },
+    { name: 'rejected', label: 'مرفوض' }
+  ]
+};
+
+// ربط رقم المنطقة بقائمة الوحدات الإدارية التابعة لها
+window.REGION_UNIT_LIST_MAP = {
+  '1': 'qy4cj07',
+  '2': 'ic6ep98',
+  '3': 'uz0rb92',
+  '4': 'ds4zp63',
+  '5': 'xb0yh66',
+  '6': 'hd1ct99',
+  '7': 'ev7ym58',
+  '8': 'xw32o64',
+  '9': 'la84i09'
+};
+
+// أسماء حقول الوحدة الإدارية حسب الكوبو لكل نموذج فرعي
+window.REGION_FIELD_SUFFIX_MAP = {
+  out: {
+    '1': 'select_one_ft9au88',
+    '2': 'select_one_ak0th66',
+    '3': 'select_one_od7ss56',
+    '4': 'select_one_rm3jf12',
+    '5': 'select_one_rf3ih65',
+    '6': 'select_one_wd8is12',
+    '7': 'select_one_cl3re47',
+    '8': 'select_one_rx81z48',
+    '9': 'select_one_op7fz07'
+  },
+  in: {
+    '1': 'select_one_ft9au88_in',
+    '2': 'select_one_ak0th66_in',
+    '3': 'select_one_od7ss56_in',
+    '4': 'select_one_rm3jf12_in',
+    '5': 'select_one_rf3ih65_in',
+    '6': 'select_one_wd8is12_in',
+    '7': 'select_one_cl3re47_in',
+    '8': 'select_one_rx81z48_in',
+    '9': 'select_one_op7fz07_in'
+  },
+  worker: {
+    '1': 'name_region_worker_134',
+    '2': 'select_one_ak0th66_worker',
+    '3': 'select_one_od7ss56_worker',
+    '4': 'select_one_rm3jf12_worker',
+    '5': 'select_one_rf3ih65_worker',
+    '6': 'select_one_wd8is12_worker',
+    '7': 'select_one_cl3re47_worker',
+    '8': 'select_one_rx81z48_worker',
+    '9': 'select_one_op7fz07_worker'
+  },
+  grant: {
+    '1': 'name_region_grant_unit1',
+    '2': 'select_one_ak0th66_grant',
+    '3': 'select_one_od7ss56_grant',
+    '4': 'select_one_rm3jf12_grant',
+    '5': 'select_one_rf3ih65_grant',
+    '6': 'select_one_wd8is12_grant',
+    '7': 'select_one_cl3re47_grant',
+    '8': 'select_one_rx81z48_grant',
+    '9': 'select_one_op7fz07_grant'
+  },
+  gov_out: {
+    '1': 'name_region_gov_out_unit1',
+    '2': 'select_one_ak0th66_gov_out',
+    '3': 'select_one_od7ss56_gov_out',
+    '4': 'select_one_rm3jf12_gov_out',
+    '5': 'select_one_rf3ih65_gov_out',
+    '6': 'select_one_wd8is12_gov_out',
+    '7': 'select_one_cl3re47_gov_out',
+    '8': 'select_one_rx81z48_gov_out',
+    '9': 'select_one_op7fz07_gov_out'
+  },
+  containers: {
+    '1': 'name_region_containers_unit1',
+    '2': 'select_one_ak0th66_containers',
+    '3': 'select_one_od7ss56_containers',
+    '4': 'select_one_rm3jf12_containers',
+    '5': 'select_one_rf3ih65_containers',
+    '6': 'select_one_wd8is12_containers',
+    '7': 'select_one_cl3re47_containers',
+    '8': 'select_one_rx81z48_containers',
+    '9': 'select_one_op7fz07_containers'
+  },
+  boq: {
+    '1': 'name_region_boq_unit1',
+    '2': 'select_one_ak0th66_boq',
+    '3': 'select_one_od7ss56_boq',
+    '4': 'select_one_rm3jf12_boq',
+    '5': 'select_one_rf3ih65_boq',
+    '6': 'select_one_wd8is12_boq',
+    '7': 'select_one_cl3re47_boq',
+    '8': 'select_one_rx81z48_boq',
+    '9': 'select_one_op7fz07_boq'
+  }
+};
