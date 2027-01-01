@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hygiene-dir-app-v6';
+const CACHE_NAME = 'hygiene-dir-app-v7';
 const ASSETS = [
   './',
   './index.html',
