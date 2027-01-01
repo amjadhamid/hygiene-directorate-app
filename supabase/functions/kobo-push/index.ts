@@ -171,6 +171,8 @@ Deno.serve(async (request) => {
     const submissionUrls = [
       `${koboUrl.replace(/\/$/, "")}/${encodeURIComponent(koboUsername)}/submission`,
       `https://kc.kobotoolbox.org/${encodeURIComponent(koboUsername)}/submission`,
+      `https://kc.kobotoolbox.org/${encodeURIComponent(koboUsername)}/bulk-submission-form`,
+      `${koboUrl.replace(/\/$/, "")}/api/v2/assets/${encodeURIComponent(assetUidForRequest)}/data/`,
       `${koboUrl.replace(/\/$/, "")}/api/v2/assets/${encodeURIComponent(assetUidForRequest)}/submission`,
     ];
 
@@ -211,7 +213,14 @@ Deno.serve(async (request) => {
           last_error: `${response.status}: ${responseText}`,
         })
         .eq("id", queue.id);
-      results.push({ recordId: queue.record_id, success: false, status: response.status });
+      results.push({
+        recordId: queue.record_id,
+        success: false,
+        status: response.status,
+        ownerUsername: koboUsername,
+        submissionUrls,
+        response: lastResponseText.slice(0, 500),
+      });
       continue;
     }
 
@@ -224,7 +233,13 @@ Deno.serve(async (request) => {
       })
       .eq("id", queue.id);
     sent++;
-    results.push({ recordId: queue.record_id, success: true, mediaCount: mediaNames.length });
+    results.push({
+      recordId: queue.record_id,
+      success: true,
+      mediaCount: mediaNames.length,
+      ownerUsername: koboUsername,
+      submissionUrls,
+    });
   }
 
   return jsonResponse({ success: true, sent, results });
