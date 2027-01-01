@@ -216,6 +216,13 @@
           normalized[key] = value;
         }
       });
+
+      if (department === 'diwan_docs') {
+        normalized.doc_book_num = normalized.doc_book_num ?? source['grp_diwan_docs/doc_book_num'] ?? '';
+        normalized.doc_delivery_date = normalized.doc_delivery_date ?? source['grp_diwan_docs/doc_delivery_date'] ?? '';
+        normalized.doc_recipient_name = normalized.doc_recipient_name ?? source['grp_diwan_docs/doc_recipient_name'] ?? '';
+        normalized.doc_dept_book_num = normalized.doc_dept_book_num ?? source['grp_diwan_docs/doc_dept_book_num'] ?? '';
+      }
       const subtype = normalized.diwan_record_type || department;
       return {
         id: `KOBO-${row.submission_uuid || row.id}`,
