@@ -30,7 +30,9 @@
     deferredInstallPrompt: null,
     showDemoHints: true,
     supabase: null,
-    supabaseReady: false
+    supabaseReady: false,
+    realtimeSyncTimer: null,
+    lastKoboSubmissionId: null
   };
 
   // ====== Utility Helpers ======
@@ -245,6 +247,7 @@
 
   async function loadRecords() {
     initSupabase();
+    startRealtimeSync();
     const remoteRecords = await fetchRemoteRecords();
     if (remoteRecords.length > 0) {
       const remoteIds = new Set(remoteRecords.map((r) => r.id));
@@ -271,6 +274,35 @@
     // أول تشغيل: تحميل الأمثلة التجريبية تلقائياً ليرى المستخدم شكل التطبيق فوراً
     state.records = JSON.parse(JSON.stringify(window.SAMPLE_RECORDS || []));
     saveRecords();
+  }
+
+  async function refreshKoboRecords() {
+  if (!state.supabaseReady) return;
+  const remoteRecords = await fetchRemoteRecords();
+  if (!Array.isArray(remoteRecords) || remoteRecords.length === 0) return;
+  const remoteIds = remoteRecords.map((r) => r.id).join('|');
+  const currentIds = state.records.map((r) => r.id).join('|');
+  if (remoteIds === currentIds) return;
+  const remoteIdsSet = new Set(remoteRecords.map((r) => r.id));
+  const localOnly = state.records.filter((r) =>
+    r && r.isSample !== true && r.source !== 'kobo' && !remoteIdsSet.has(r.id)
+  );
+  state.records = [...remoteRecords, ...localOnly];
+  saveRecords();
+  renderDashboard();
+  renderRecords();
+  }
+
+  function startRealtimeSync() {
+  if (!state.supabaseReady) return;
+
+  const channel = state.supabase
+    .channel('hygiene-kobo-realtime')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'kobo_submissions' }, refreshKoboRecords)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'records' }, refreshKoboRecords)
+    .subscribe();
+
+  state.realtimeSyncTimer = setInterval(refreshKoboRecords, 30000);
   }
 
   function saveRecords() {
