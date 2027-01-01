@@ -78,6 +78,7 @@ Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const koboUrl = Deno.env.get("KOBO_API_URL") || "https://kf.kobotoolbox.org";
+  const assetUidForRequest = Deno.env.get("KOBO_ASSET_UID") || "aZtRgbTm7dRfYkvtwgj8ZW";
   const formId = Deno.env.get("KOBO_FORM_ID") || "diwan_hr_archive_2026_v4";
   const koboToken = Deno.env.get("KOBO_API_TOKEN");
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -98,6 +99,24 @@ Deno.serve(async (request) => {
 
   let sent = 0;
   const results: Array<Record<string, unknown>> = [];
+  let koboUsername = "amjadhamid";
+  try {
+    const assetResponse = await fetch(
+      `${koboUrl.replace(/\/$/, "")}/api/v2/assets/${encodeURIComponent(assetUidForRequest)}/`,
+      { headers: { Authorization: `Token ${koboToken}`, Accept: "application/json" } },
+    );
+    if (assetResponse.ok) {
+      const asset = await assetResponse.json();
+      const ownerUsername =
+        asset.owner__username ||
+        asset.owner?.username ||
+        asset.owner?.name ||
+        (typeof asset.owner === "string" ? asset.owner.match(/\/([^/]+)\/?$/)?.[1] : null);
+      if (ownerUsername) koboUsername = String(ownerUsername);
+    }
+  } catch (_) {
+    // Keep the default username fallback.
+  }
 
   for (const queue of queueRows || []) {
     await supabase
@@ -149,11 +168,38 @@ Deno.serve(async (request) => {
 </${formId}>`;
     form.append("xml_submission_file", new Blob([xml], { type: "text/xml" }), "submission.xml");
 
-    const response = await fetch(`${koboUrl.replace(/\/$/, "")}/api/v1/submissions`, {
-      method: "POST",
-      headers: { Authorization: `Token ${koboToken}` },
-      body: form,
-    });
+    const submissionUrls = [
+      `${koboUrl.replace(/\/$/, "")}/${encodeURIComponent(koboUsername)}/submission`,
+      `https://kc.kobotoolbox.org/${encodeURIComponent(koboUsername)}/submission`,
+      `${koboUrl.replace(/\/$/, "")}/api/v2/assets/${encodeURIComponent(assetUidForRequest)}/submission`,
+    ];
+
+    let response: Response | null = null;
+    let lastResponseText = "";
+    for (const submissionUrl of submissionUrls) {
+      const candidateForm = new FormData();
+      for (const [name, value] of form.entries()) {
+        candidateForm.append(name, value);
+      }
+      const candidate = await fetch(submissionUrl, {
+        method: "POST",
+        headers: { Authorization: `Token ${koboToken}` },
+        body: candidateForm,
+      });
+      lastResponseText = await candidate.text();
+      if (candidate.ok || candidate.status === 201 || candidate.status === 202) {
+        response = candidate;
+        break;
+      }
+      if (candidate.status !== 404 && candidate.status !== 410) {
+        response = candidate;
+        break;
+      }
+    }
+
+    if (!response) {
+      response = new Response(lastResponseText, { status: 404 });
+    }
 
     const responseText = await response.text();
     if (!response.ok) {
