@@ -115,6 +115,15 @@
   }
 
   function getSubtypeLabel(record) {
+    if (record.source === 'kobo') {
+      if (record.department === 'diwan_docs') return 'توثيق المراسلات مع الديوان — من Kobo';
+      if (record.department === 'diwan') return `${getChoiceLabel('diwan_type_list', record.subtype || record.data?.diwan_record_type)} — من Kobo`;
+      if (record.department === 'hr') return `${getChoiceLabel('hr_type_list', record.subtype || record.data?.hr_record_type)} — من Kobo`;
+      if (record.department === 'hygiene') return `${getChoiceLabel('hygiene_type_list', record.subtype || record.data?.hygiene_record_type)} — من Kobo`;
+      if (record.department === 'fleet') return 'حركة الآليات اليومي — من Kobo';
+      if (record.department === 'fleet_repair') return 'إصلاح الآليات — من Kobo';
+      if (record.department === 'warehouse') return 'قسم المستودع — من Kobo';
+    }
     if (record.department === 'diwan_docs') return 'توثيق المراسلات مع الديوان';
     if (record.department === 'fleet') return 'حركة الآليات اليومي';
     if (record.department === 'fleet_repair') return 'إصلاح الآليات';
@@ -174,9 +183,8 @@
       .order('updated_at', { ascending: false });
     if (error) {
       console.warn('Could not fetch remote records:', error);
-      return [];
     }
-    return (data || []).map((row) => ({
+    const appRecords = (data || []).map((row) => ({
       id: row.id,
       isSample: Boolean(row.is_sample),
       createdAt: row.created_at,
@@ -186,6 +194,46 @@
       enteredBy: row.entered_by,
       data: row.data || {}
     }));
+
+    const { data: koboRows, error: koboError } = await state.supabase
+      .from('kobo_submissions')
+      .select('*')
+      .order('submitted_at', { ascending: false });
+    if (koboError) {
+      console.warn('Could not fetch Kobo submissions:', koboError);
+      return appRecords;
+    }
+
+    const koboRecords = (koboRows || []).map((row) => {
+      const source = row.data || {};
+      const department = String(source.department || 'diwan_docs');
+      const normalized = {};
+      Object.entries(source).forEach(([key, value]) => {
+        if (key.includes('/')) {
+          const leaf = key.split('/').pop();
+          normalized[leaf] = value;
+        } else {
+          normalized[key] = value;
+        }
+      });
+      const subtype = normalized.diwan_record_type || department;
+      return {
+        id: `KOBO-${row.submission_uuid || row.id}`,
+        isSample: false,
+        source: 'kobo',
+        createdAt: row.submitted_at || row.synced_at,
+        updatedAt: row.synced_at || row.submitted_at,
+        department,
+        subtype,
+        enteredBy: source.select_one_am9ho97 || source.entered_by || '',
+        data: normalized
+      };
+    });
+
+    const combined = [...koboRecords, ...appRecords];
+    const unique = new Map();
+    combined.forEach((record) => unique.set(record.id, record));
+    return Array.from(unique.values());
   }
 
   async function loadRecords() {
@@ -274,7 +322,7 @@
   }
 
   async function syncRecordToSupabase(record) {
-    if (!state.supabaseReady || !record || record.isSample) return;
+    if (!state.supabaseReady || !record || record.isSample || record.source === 'kobo') return;
     const data = await prepareRecordDataImages(record.id, record.data || {}, 'image');
     const remoteRecord = {
       id: record.id,
@@ -2044,7 +2092,8 @@
       { label: 'مُعرّف السجل', value: r.id, cls: '' },
       { label: 'القسم', value: getDeptMeta(r.department).label, cls: '' },
       { label: 'نوع المعاملة', value: getSubtypeLabel(r), cls: '' },
-      { label: 'مُدخل البيانات', value: getChoiceLabel('lx9ad87', r.enteredBy), cls: '' }
+      { label: 'مُدخل البيانات', value: getChoiceLabel('lx9ad87', r.enteredBy), cls: '' },
+      ...(r.source === 'kobo' ? [{ label: 'المصدر', value: 'مشروع Kobo', cls: '' }] : [])
     ];
 
     const add = (label, value, full = false, highlight = false, isImage = false) => {
