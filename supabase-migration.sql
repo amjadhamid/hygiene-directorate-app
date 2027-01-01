@@ -67,3 +67,50 @@ create policy "Public delete record images"
 on storage.objects for delete
 to anon, authenticated
 using (bucket_id = 'record-images');
+
+create table if not exists public.kobo_submissions (
+  id bigint primary key,
+  submission_uuid text unique,
+  asset_uid text not null,
+  submitted_at timestamptz,
+  synced_at timestamptz not null default now(),
+  data jsonb not null default '{}'::jsonb,
+  attachments jsonb not null default '[]'::jsonb
+);
+
+create index if not exists kobo_submissions_asset_idx
+on public.kobo_submissions(asset_uid);
+create index if not exists kobo_submissions_submitted_idx
+on public.kobo_submissions(submitted_at desc);
+
+create table if not exists public.kobo_sync_runs (
+  id bigint generated always as identity primary key,
+  started_at timestamptz not null default now(),
+  finished_at timestamptz,
+  asset_uid text not null,
+  imported_count integer not null default 0,
+  status text not null default 'running',
+  error text
+);
+
+alter table public.kobo_submissions enable row level security;
+alter table public.kobo_sync_runs enable row level security;
+
+drop policy if exists "Read Kobo submissions" on public.kobo_submissions;
+create policy "Read Kobo submissions"
+on public.kobo_submissions for select
+to anon, authenticated
+using (true);
+
+drop policy if exists "Read Kobo sync runs" on public.kobo_sync_runs;
+create policy "Read Kobo sync runs"
+on public.kobo_sync_runs for select
+to anon, authenticated
+using (true);
+
+grant select on table public.kobo_submissions to anon, authenticated;
+grant select on table public.kobo_sync_runs to anon, authenticated;
+
+insert into storage.buckets (id, name, public)
+values ('kobo-attachments', 'kobo-attachments', true)
+on conflict (id) do update set public = true;
