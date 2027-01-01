@@ -114,3 +114,57 @@ grant select on table public.kobo_sync_runs to anon, authenticated;
 insert into storage.buckets (id, name, public)
 values ('kobo-attachments', 'kobo-attachments', true)
 on conflict (id) do update set public = true;
+
+create table if not exists public.kobo_push_queue (
+  id bigint generated always as identity primary key,
+  record_id text not null unique,
+  kobo_submission_uuid text not null default ('uuid:' || gen_random_uuid()),
+  status text not null default 'pending',
+  attempts integer not null default 0,
+  created_at timestamptz not null default now(),
+  sent_at timestamptz,
+  last_error text
+);
+
+create index if not exists kobo_push_queue_status_idx
+on public.kobo_push_queue(status, created_at);
+
+alter table public.kobo_push_queue enable row level security;
+
+drop policy if exists "Read Kobo push queue" on public.kobo_push_queue;
+create policy "Read Kobo push queue"
+on public.kobo_push_queue for select
+to anon, authenticated
+using (true);
+
+grant select on table public.kobo_push_queue to anon, authenticated;
+grant all privileges on table public.kobo_push_queue to service_role;
+grant usage, select on sequence public.kobo_push_queue_id_seq to service_role;
+
+create or replace function public.enqueue_kobo_push()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.kobo_push_queue (record_id, status, attempts)
+  values (new.id, 'pending', 0)
+  on conflict (record_id) do update
+    set status = 'pending',
+        last_error = null;
+  return new;
+end;
+$$;
+
+drop trigger if exists records_enqueue_kobo_push on public.records;
+create trigger records_enqueue_kobo_push
+after insert or update on public.records
+for each row
+execute function public.enqueue_kobo_push();
+
+insert into public.kobo_push_queue (record_id)
+select id
+from public.records
+where is_sample = false
+on conflict (record_id) do nothing;
