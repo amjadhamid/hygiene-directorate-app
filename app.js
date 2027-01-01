@@ -28,7 +28,9 @@
     pendingImport: null,
     activeDetailRecord: null,
     deferredInstallPrompt: null,
-    showDemoHints: true
+    showDemoHints: true,
+    supabase: null,
+    supabaseReady: false
   };
 
   // ====== Utility Helpers ======
@@ -151,13 +153,60 @@
   }
 
   // ====== Persistence ======
-  function loadRecords() {
+  function initSupabase() {
+    const cfg = window.SUPABASE_CONFIG || {};
+    if (!cfg.url || !cfg.publishableKey || !window.supabase) return false;
+    try {
+      state.supabase = window.supabase.createClient(cfg.url, cfg.publishableKey);
+      state.supabaseReady = true;
+      return true;
+    } catch (err) {
+      console.warn('Supabase initialization failed:', err);
+      return false;
+    }
+  }
+
+  async function fetchRemoteRecords() {
+    if (!state.supabaseReady) return [];
+    const { data, error } = await state.supabase
+      .from('records')
+      .select('*')
+      .order('updated_at', { ascending: false });
+    if (error) {
+      console.warn('Could not fetch remote records:', error);
+      return [];
+    }
+    return (data || []).map((row) => ({
+      id: row.id,
+      isSample: Boolean(row.is_sample),
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      department: row.department,
+      subtype: row.subtype,
+      enteredBy: row.entered_by,
+      data: row.data || {}
+    }));
+  }
+
+  async function loadRecords() {
+    initSupabase();
+    const remoteRecords = await fetchRemoteRecords();
+    if (remoteRecords.length > 0) {
+      const remoteIds = new Set(remoteRecords.map((r) => r.id));
+      const localOnly = state.records.filter((r) => r && r.isSample !== true && !remoteIds.has(r.id));
+      state.records = [...remoteRecords, ...localOnly];
+      saveRecords();
+      await syncLocalRecordsToSupabase();
+      return;
+    }
+
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
           state.records = parsed;
+          await syncLocalRecordsToSupabase();
           return;
         }
       }
@@ -176,6 +225,90 @@
       showToast('تنبيه: مساحة التخزين في المتصفح ممتلئة! يُنصح بتنزيل نسخة JSON احتياطية وتقليل حجم الصور المرفقة.', 'warning');
     }
     updateNavBadge();
+    if (state.supabaseReady) {
+      clearTimeout(window.__supabaseSyncTimer);
+      window.__supabaseSyncTimer = setTimeout(() => syncLocalRecordsToSupabase(), 250);
+    }
+  }
+
+  async function uploadRecordImage(recordId, fieldName, dataUrl) {
+    if (!state.supabaseReady || !String(dataUrl).startsWith('data:image')) return dataUrl;
+    try {
+      const blob = await (await fetch(dataUrl)).blob();
+      const extension = blob.type.includes('png') ? 'png' : 'jpg';
+      const path = `${recordId}/${fieldName}-${Date.now()}.${extension}`;
+      const { error } = await state.supabase.storage
+        .from('record-images')
+        .upload(path, blob, { contentType: blob.type, upsert: true });
+      if (error) throw error;
+      const { data } = state.supabase.storage.from('record-images').getPublicUrl(path);
+      return data.publicUrl;
+    } catch (err) {
+      console.warn(`Could not upload image ${fieldName}:`, err);
+      showToast('تعذر رفع الصورة إلى قاعدة البيانات. سيتم الاحتفاظ بها في المتصفح مؤقتاً.', 'warning');
+      return dataUrl;
+    }
+  }
+
+  async function prepareRecordDataImages(recordId, value, keyName = 'image') {
+    if (typeof value === 'string') {
+      return String(value).startsWith('data:image')
+        ? uploadRecordImage(recordId, keyName, value)
+        : value;
+    }
+    if (Array.isArray(value)) {
+      const result = [];
+      for (let i = 0; i < value.length; i++) {
+        result[i] = await prepareRecordDataImages(recordId, value[i], `${keyName}_${i}`);
+      }
+      return result;
+    }
+    if (value && typeof value === 'object') {
+      const result = {};
+      for (const [key, child] of Object.entries(value)) {
+        result[key] = await prepareRecordDataImages(recordId, child, key);
+      }
+      return result;
+    }
+    return value;
+  }
+
+  async function syncRecordToSupabase(record) {
+    if (!state.supabaseReady || !record || record.isSample) return;
+    const data = await prepareRecordDataImages(record.id, record.data || {}, 'image');
+    const remoteRecord = {
+      id: record.id,
+      is_sample: false,
+      created_at: record.createdAt,
+      updated_at: record.updatedAt,
+      department: record.department,
+      subtype: record.subtype || record.department,
+      entered_by: record.enteredBy,
+      data
+    };
+    const { error } = await state.supabase.from('records').upsert(remoteRecord, { onConflict: 'id' });
+    if (error) {
+      console.warn('Could not sync record:', error);
+      showToast('تعذر مزامنة السجل مع قاعدة البيانات.', 'warning');
+      return;
+    }
+    const index = state.records.findIndex((r) => r.id === record.id);
+    if (index >= 0) {
+      state.records[index] = { ...record, data, updatedAt: record.updatedAt };
+    }
+  }
+
+  async function syncLocalRecordsToSupabase() {
+    if (!state.supabaseReady) return;
+    for (const record of [...state.records]) {
+      if (record && !record.isSample) await syncRecordToSupabase(record);
+    }
+  }
+
+  async function deleteRemoteRecord(recordId) {
+    if (!state.supabaseReady) return;
+    const { error } = await state.supabase.from('records').delete().eq('id', recordId);
+    if (error) console.warn('Could not delete remote record:', error);
   }
 
   function updateNavBadge() {
@@ -2191,6 +2324,7 @@
     if (!confirm(`هل أنت متأكد من حذف المعاملة (${getRecordRef(r)} - ${getSubtypeLabel(r)})؟`)) return;
     state.records = state.records.filter((x) => x.id !== id);
     saveRecords();
+    deleteRemoteRecord(id);
     renderRecords();
     renderDashboard();
     showToast('تم حذف السجل بنجاح.', 'info');
@@ -2795,7 +2929,7 @@
   };
 
   // ====== Submit Flow ======
-  function submitFormAction() {
+  async function submitFormAction() {
     if (!validateCurrentForm()) return;
     const rec = buildRecordFromForm();
     const wasEditing = Boolean(state.editingId);
@@ -2807,6 +2941,7 @@
       state.records.unshift(rec);
     }
     saveRecords();
+    await syncRecordToSupabase(rec);
     state.editingId = null;
     state.formData = {};
     $('editingBanner').classList.add('hidden');
@@ -2820,8 +2955,8 @@
   }
 
   // ====== Initialize Everything ======
-  function init() {
-    loadRecords();
+  async function init() {
+    await loadRecords();
     loadKoboSettings();
     updateNavBadge();
 
