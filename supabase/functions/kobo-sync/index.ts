@@ -52,7 +52,7 @@ Deno.serve(async (request) => {
     }).catch(() => undefined);
 
     let nextUrl: string | null =
-      `${koboUrl.replace(/\/$/, "")}/api/v2/assets/${encodeURIComponent(assetUid)}/data.json?limit=100`;
+      `${koboUrl.replace(/\/$/, "")}/api/v2/assets/${encodeURIComponent(assetUid)}/data/?format=json&limit=100`;
     let importedCount = 0;
     let pageCount = 0;
 
