@@ -13,17 +13,21 @@ window.KOBO_CHOICES = {
     { name: 'diwan', label: 'الديوان (صادر ووارد مراسلات داخلية)', short: 'الديوان', icon: 'inbox', color: '#0369a1' },
     { name: 'hr', label: 'الذاتية (إجازات ومهمات)', short: 'الذاتية', icon: 'users', color: '#7c3aed' },
     { name: 'fleet', label: 'حركة الآليات', short: 'حركة الآليات', icon: 'truck', color: '#b45309' },
-    { name: 'hygiene', label: 'قسم النظافة', short: 'قسم النظافة', icon: 'sparkles', color: '#15803d' }
+    { name: 'hygiene', label: 'قسم النظافة', short: 'قسم النظافة', icon: 'sparkles', color: '#15803d' },
+    { name: 'fleet_repair', label: 'إصلاح الآليات', short: 'إصلاح الآليات', icon: 'wrench', color: '#dc2626' },
+    { name: 'warehouse', label: 'المستودع', short: 'المستودع', icon: 'warehouse', color: '#475569' }
   ],
 
   lx9ad87: [
-    { name: 'alaa_ahmad', label: 'علاء أحمد الأحمد', pin: '3411', allowed_depts: ['diwan_docs', 'diwan', 'hr', 'fleet', 'hygiene'] },
+    { name: 'alaa_ahmad', label: 'علاء أحمد الأحمد', pin: '3411', allowed_depts: ['diwan_docs', 'diwan', 'hr', 'fleet', 'hygiene', 'fleet_repair', 'warehouse'] },
     { name: 'alaa_qasem', label: 'علاء يوسف قاسم', pin: '5076', allowed_depts: ['fleet'] },
     { name: 'aya_abboud', label: 'آية حبيب عبود', pin: '8540', allowed_depts: ['hr'] },
-    { name: 'amjad_hamid', label: 'أمجد عارف حميد', pin: '4876', allowed_depts: ['diwan_docs', 'diwan', 'hr', 'fleet', 'hygiene'] },
+    { name: 'amjad_hamid', label: 'أمجد عارف حميد', pin: '4876', allowed_depts: ['diwan_docs', 'diwan', 'hr', 'fleet', 'hygiene', 'fleet_repair', 'warehouse'] },
     { name: 'hala_jamaan', label: 'هلا جمعان', pin: '3164', allowed_depts: ['diwan_docs', 'diwan'] },
     { name: 'romuz_assaf', label: 'رموز أبو عساف', pin: '5589', allowed_depts: ['hygiene'] },
-    { name: 'bashar_salame', label: 'بشار سلامة', pin: '7229', allowed_depts: ['hygiene'] }
+    { name: 'bashar_salame', label: 'بشار سلامة', pin: '7229', allowed_depts: ['hygiene'] },
+    { name: 'mohammed_mubarak', label: 'محمد خالد مبارك', pin: '8666', allowed_depts: ['fleet_repair'] },
+    { name: 'abdullah_ghazil', label: 'عبدالله ناصر غزيل', pin: '6318', allowed_depts: ['warehouse'] }
   ],
 
   diwan_type_list: [
@@ -449,6 +453,190 @@ window.KOBO_CHOICES = {
     { name: 'approved', label: 'موافق عليه' },
     { name: 'pending', label: 'قيد الدراسة / بانتظار الموافقة' },
     { name: 'rejected', label: 'مرفوض' }
+  ],
+
+  repair_request_list: [
+    { name: 'maintenance', label: 'صيانة' },
+    { name: 'oil', label: 'غيار زيت' }
+  ],
+
+  repair_cat_list: [
+    { name: 'mechanic', label: 'ميكانيك' },
+    { name: 'engine', label: 'محرك' },
+    { name: 'electric', label: 'كهرباء' },
+    { name: 'brakes', label: 'فرامل' },
+    { name: 'tires', label: 'إطارات' },
+    { name: 'hydraulic', label: 'هيدروليك' },
+    { name: 'cooling', label: 'تبريد' },
+    { name: 'body', label: 'هيكل وحدادة ولحام' },
+    { name: 'other', label: 'أخرى' }
+  ],
+
+  repair_fault_list: [
+    { name: 'mechanic_1', label: 'الكلتش', cat: 'mechanic' },
+    { name: 'mechanic_2', label: 'علبة السرعة', cat: 'mechanic' },
+    { name: 'mechanic_3', label: 'الدفرنس', cat: 'mechanic' },
+    { name: 'mechanic_4', label: 'الدوزان / المقود', cat: 'mechanic' },
+    { name: 'mechanic_5', label: 'نظام التعليق (الرفاصات)', cat: 'mechanic' },
+    { name: 'engine_1', label: 'لا يقلع', cat: 'engine' },
+    { name: 'engine_2', label: 'ارتفاع الحرارة', cat: 'engine' },
+    { name: 'engine_3', label: 'تهريب زيت', cat: 'engine' },
+    { name: 'engine_4', label: 'دخان من العادم', cat: 'engine' },
+    { name: 'engine_5', label: 'ضعف في العزم', cat: 'engine' },
+    { name: 'engine_6', label: 'صوت غير طبيعي', cat: 'engine' },
+    { name: 'electric_1', label: 'البطارية', cat: 'electric' },
+    { name: 'electric_2', label: 'المارش', cat: 'electric' },
+    { name: 'electric_3', label: 'الدينمو', cat: 'electric' },
+    { name: 'electric_4', label: 'الإنارة', cat: 'electric' },
+    { name: 'electric_5', label: 'الأسلاك والفيوزات', cat: 'electric' },
+    { name: 'electric_6', label: 'الحساسات ولوحة العدادات', cat: 'electric' },
+    { name: 'brakes_1', label: 'ضعف الفرامل', cat: 'brakes' },
+    { name: 'brakes_2', label: 'تهريب هواء أو زيت', cat: 'brakes' },
+    { name: 'brakes_3', label: 'تبديل الأقمشة', cat: 'brakes' },
+    { name: 'brakes_4', label: 'فرامل اليد', cat: 'brakes' },
+    { name: 'tires_1', label: 'ثقب', cat: 'tires' },
+    { name: 'tires_2', label: 'تبديل إطار', cat: 'tires' },
+    { name: 'tires_3', label: 'تلف الجنط', cat: 'tires' },
+    { name: 'tires_4', label: 'وزن وترصيص', cat: 'tires' },
+    { name: 'hydraulic_1', label: 'تهريب هيدروليك', cat: 'hydraulic' },
+    { name: 'hydraulic_2', label: 'مضخة الهيدروليك', cat: 'hydraulic' },
+    { name: 'hydraulic_3', label: 'أسطوانات الرفع', cat: 'hydraulic' },
+    { name: 'hydraulic_4', label: 'خراطيم تالفة', cat: 'hydraulic' },
+    { name: 'hydraulic_5', label: 'آلية الضغط أو القلب', cat: 'hydraulic' },
+    { name: 'cooling_1', label: 'الرديتر', cat: 'cooling' },
+    { name: 'cooling_2', label: 'مضخة الماء', cat: 'cooling' },
+    { name: 'cooling_3', label: 'المروحة', cat: 'cooling' },
+    { name: 'cooling_4', label: 'تهريب ماء', cat: 'cooling' },
+    { name: 'body_1', label: 'لحام', cat: 'body' },
+    { name: 'body_2', label: 'تلف الصندوق', cat: 'body' },
+    { name: 'body_3', label: 'الأبواب والزجاج', cat: 'body' },
+    { name: 'body_4', label: 'دهان', cat: 'body' },
+    { name: 'other', label: 'أخرى', cat: 'other' }
+  ],
+
+  oil_kind_list: [
+    { name: 'engine', label: 'زيت محرك' },
+    { name: 'gearbox', label: 'زيت علبة السرعة' },
+    { name: 'diff', label: 'زيت الدفرنس' },
+    { name: 'hydraulic', label: 'زيت هيدروليك' },
+    { name: 'steering', label: 'زيت المقود' },
+    { name: 'brake', label: 'زيت الفرامل' },
+    { name: 'other', label: 'أخرى' }
+  ],
+
+  oil_grade_list: [
+    { name: 'g5w30', label: '5W-30' },
+    { name: 'g10w40', label: '10W-40' },
+    { name: 'g15w40', label: '15W-40' },
+    { name: 'g20w50', label: '20W-50' },
+    { name: 'g80w90', label: '80W-90' },
+    { name: 'g85w140', label: '85W-140' },
+    { name: 'h46', label: 'هيدروليك 46' },
+    { name: 'h68', label: 'هيدروليك 68' },
+    { name: 'atf', label: 'ATF' },
+    { name: 'dot4', label: 'DOT 4' },
+    { name: 'other', label: 'أخرى' }
+  ],
+
+  oil_filter_list: [
+    { name: 'oil', label: 'فلتر الزيت' },
+    { name: 'fuel', label: 'فلتر المازوت' },
+    { name: 'air', label: 'فلتر الهواء' },
+    { name: 'hyd', label: 'فلتر الهيدروليك' }
+  ],
+
+  yes_no_list: [
+    { name: 'yes', label: 'نعم' },
+    { name: 'no', label: 'لا' }
+  ],
+
+  wh_move_list: [
+    { name: 'in', label: 'إدخال' },
+    { name: 'out', label: 'إخراج' }
+  ],
+
+  wh_party_list: [
+    { name: 'p1', label: 'رموز أبو عساف' }, { name: 'p2', label: 'علاء قاسم' },
+    { name: 'p3', label: 'بشار سلامة' }, { name: 'p4', label: 'تبارك سرية' },
+    { name: 'p5', label: 'لؤي مصطفى محمود' }, { name: 'p6', label: 'علاء احمد الأحمد' },
+    { name: 'p7', label: 'حسن احمد القادري' }, { name: 'p8', label: 'عبدالله ناصر غزيل' },
+    { name: 'p9', label: 'مريم ماجد القدور' }, { name: 'p10', label: 'اية حبيب عبود' },
+    { name: 'p11', label: 'امجد عارف حميد' }, { name: 'p12', label: 'محمد خالد مبارك' },
+    { name: 'p13', label: 'محمد ديب عمر خليل' }, { name: 'p14', label: 'عبدالله عوض العوض' },
+    { name: 'p15', label: 'وضاح عثمان حمدان' }, { name: 'p16', label: 'ياسر محمد بشير الشيخ' },
+    { name: 'p17', label: 'خلدون احمد غياض' }, { name: 'p18', label: 'عمر احمد الأحمد' },
+    { name: 'p19', label: 'وليد حسين القادري' }, { name: 'p20', label: 'محمد وائل مدلل' },
+    { name: 'p21', label: 'محمد عبد الوهاب صالح' }, { name: 'p22', label: 'علي حسن محمود' },
+    { name: 'p23', label: 'سهيل خالد دوكان' }, { name: 'p24', label: 'ادريس خالد حميد' },
+    { name: 'p25', label: 'هيثم علي الرحيل' }, { name: 'p26', label: 'قاسم محمد المصري' },
+    { name: 'p27', label: 'يوسف حسين القادري' }, { name: 'p28', label: 'حسين احمد الرحيل' },
+    { name: 'p29', label: 'إبراهيم خالد ناعسة' }, { name: 'p30', label: 'سليمان خالد الخطيب' },
+    { name: 'p31', label: 'حسين علي العبيد' }, { name: 'p32', label: 'عادل احمد محمد' },
+    { name: 'p33', label: 'ايهم محمد صالح' }, { name: 'p34', label: 'نوار انوار هليل' },
+    { name: 'p35', label: 'هلا جمعان' }, { name: 'p36', label: 'المحافظة' },
+    { name: 'p37', label: 'المورّد' }, { name: 'other', label: 'آخر' }
+  ],
+
+  wh_section_list: [
+    { name: 'sec1', label: 'مكتب المدير' }, { name: 'sec2', label: 'الديوان' },
+    { name: 'sec3', label: 'الذاتية' }, { name: 'sec4', label: 'حركة الآليات' },
+    { name: 'sec5', label: 'إصلاح الآليات' }, { name: 'sec6', label: 'قسم النظافة' },
+    { name: 'sec7', label: 'المستودع' }
+  ],
+
+  wh_cat_list: [
+    { name: 'clean', label: 'مواد تنظيف' }, { name: 'stat', label: 'قرطاسية' },
+    { name: 'office', label: 'تجهيزات مكتبية' }, { name: 'asset', label: 'أصول' },
+    { name: 'furn', label: 'أثاث' }, { name: 'wear', label: 'ألبسة ووقاية' },
+    { name: 'food', label: 'ضيافة' }
+  ],
+
+  wh_item_list: [
+    { name: 'clean_1', label: 'أكياس قمامة', cat: 'clean' }, { name: 'clean_2', label: 'سائل جلي', cat: 'clean' },
+    { name: 'clean_3', label: 'سيف جلي', cat: 'clean' }, { name: 'clean_4', label: 'ليف جلي', cat: 'clean' },
+    { name: 'clean_5', label: 'صابون', cat: 'clean' }, { name: 'clean_6', label: 'صابون سائل', cat: 'clean' },
+    { name: 'clean_7', label: 'كلور', cat: 'clean' }, { name: 'clean_8', label: 'معطر', cat: 'clean' },
+    { name: 'clean_9', label: 'ملمع زجاج', cat: 'clean' }, { name: 'clean_10', label: 'قماش أرضيات', cat: 'clean' },
+    { name: 'clean_11', label: 'قماش طاولة', cat: 'clean' }, { name: 'clean_12', label: 'مكنسة', cat: 'clean' },
+    { name: 'clean_13', label: 'مساحة', cat: 'clean' }, { name: 'clean_14', label: 'عصا', cat: 'clean' },
+    { name: 'clean_15', label: 'سلة قمامة حديد', cat: 'clean' }, { name: 'clean_16', label: 'محارم', cat: 'clean' },
+    { name: 'stat_1', label: 'قلم أزرق', cat: 'stat' }, { name: 'stat_2', label: 'قلم أسود', cat: 'stat' },
+    { name: 'stat_3', label: 'قلم أحمر', cat: 'stat' }, { name: 'stat_4', label: 'قلم رصاص', cat: 'stat' },
+    { name: 'stat_5', label: 'قلم تخطيط', cat: 'stat' }, { name: 'stat_6', label: 'قلم فسفور', cat: 'stat' },
+    { name: 'stat_7', label: 'كوريكتور', cat: 'stat' }, { name: 'stat_8', label: 'لاصق أوهو', cat: 'stat' },
+    { name: 'stat_9', label: 'لزيق صغير', cat: 'stat' }, { name: 'stat_10', label: 'لزيق عريض', cat: 'stat' },
+    { name: 'stat_11', label: 'مبراية', cat: 'stat' }, { name: 'stat_12', label: 'محاية', cat: 'stat' },
+    { name: 'stat_13', label: 'خرزات', cat: 'stat' }, { name: 'stat_14', label: 'نزاعة خرزات', cat: 'stat' },
+    { name: 'stat_15', label: 'دفتر', cat: 'stat' }, { name: 'stat_16', label: 'دفتر إحالة للعاملين', cat: 'stat' },
+    { name: 'stat_17', label: 'شكالات', cat: 'stat' }, { name: 'stat_18', label: 'ظرف ورق', cat: 'stat' },
+    { name: 'stat_19', label: 'مسطرة', cat: 'stat' }, { name: 'stat_20', label: 'مشرط', cat: 'stat' },
+    { name: 'stat_21', label: 'مصنف كبسة', cat: 'stat' }, { name: 'stat_22', label: 'مصنف شفاف', cat: 'stat' },
+    { name: 'stat_23', label: 'مصنف فولدر كبير', cat: 'stat' }, { name: 'stat_24', label: 'ماعون ورق', cat: 'stat' },
+    { name: 'stat_25', label: 'ورق مكعبات', cat: 'stat' }, { name: 'stat_26', label: 'لواصق ملاحظات', cat: 'stat' },
+    { name: 'stat_27', label: 'بطاقة آلية', cat: 'stat' }, { name: 'stat_28', label: 'السجل الذاتي', cat: 'stat' },
+    { name: 'stat_29', label: 'حبر اسطمبة', cat: 'stat' },
+    { name: 'office_1', label: 'فلاش', cat: 'office' }, { name: 'office_2', label: 'محبرة طابعة HP', cat: 'office' },
+    { name: 'office_3', label: 'محبرة طابعة سامسونغ', cat: 'office' },
+    { name: 'asset_1', label: 'حاسوب', cat: 'asset' }, { name: 'asset_2', label: 'طابعة', cat: 'asset' },
+    { name: 'asset_3', label: 'ماسح ضوئي', cat: 'asset' }, { name: 'asset_4', label: 'كاميرا', cat: 'asset' },
+    { name: 'asset_5', label: 'مولدة', cat: 'asset' },
+    { name: 'furn_1', label: 'مكتب', cat: 'furn' }, { name: 'furn_2', label: 'كرسي', cat: 'furn' },
+    { name: 'furn_3', label: 'طاولة', cat: 'furn' }, { name: 'furn_4', label: 'خزانة', cat: 'furn' },
+    { name: 'wear_1', label: 'جزمة بلاستيك رجالي', cat: 'wear' }, { name: 'wear_2', label: 'جزمة بلاستيك نسائي', cat: 'wear' },
+    { name: 'wear_3', label: 'طاقية محافظة', cat: 'wear' }, { name: 'wear_4', label: 'فيستة صفراء', cat: 'wear' },
+    { name: 'food_1', label: 'شاي صباح النور', cat: 'food' }, { name: 'food_2', label: 'سكر', cat: 'food' },
+    { name: 'food_3', label: 'زهورات', cat: 'food' }, { name: 'food_4', label: 'كمون وليمون', cat: 'food' },
+    { name: 'food_5', label: 'بابونج', cat: 'food' }, { name: 'food_6', label: 'بن ناعم', cat: 'food' },
+    { name: 'food_7', label: 'تمر', cat: 'food' }, { name: 'other', label: 'أخرى', cat: '' }
+  ],
+
+  wh_unit_list: [
+    { name: 'u1', label: 'قطعة' }, { name: 'u2', label: 'علبة' }, { name: 'u3', label: 'ربطة' },
+    { name: 'u4', label: 'كيلو' }, { name: 'u5', label: 'ليتر' }, { name: 'u6', label: 'متر' }
+  ],
+
+  wh_state_list: [
+    { name: 'st1', label: 'جيدة' }, { name: 'st2', label: 'وسط' }, { name: 'st3', label: 'سيئة' }
   ]
 };
 

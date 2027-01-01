@@ -115,6 +115,8 @@
   function getSubtypeLabel(record) {
     if (record.department === 'diwan_docs') return 'توثيق المراسلات مع الديوان';
     if (record.department === 'fleet') return 'حركة الآليات اليومي';
+    if (record.department === 'fleet_repair') return 'إصلاح الآليات';
+    if (record.department === 'warehouse') return 'قسم المستودع';
     if (record.department === 'diwan') return getChoiceLabel('diwan_type_list', record.subtype || record.data?.diwan_record_type);
     if (record.department === 'hr') return getChoiceLabel('hr_type_list', record.subtype || record.data?.hr_record_type);
     if (record.department === 'hygiene') return getChoiceLabel('hygiene_type_list', record.subtype || record.data?.hygiene_record_type);
@@ -248,6 +250,8 @@
       d.gov_out_date ||
       d.containers_book_date ||
       d.boq_book_date ||
+      d.repair_date ||
+      d.wh_date ||
       (r.createdAt || '').slice(0, 10)
     );
   }
@@ -265,6 +269,8 @@
     if (r.subtype === 'containers_need') return d.containers_book_num || '—';
     if (r.subtype === 'est_boq') return d.boq_book_num || '—';
     if (r.department === 'hr') return r.subtype === 'hourly_leave' ? `${d.hourly_leave_hours || 0} ساعة` : (d.admin_leave_days ? `${d.admin_leave_days} يوم` : '—');
+    if (r.department === 'fleet_repair') return d.repair_vehicle ? getChoiceLabel('vehicle_list', d.repair_vehicle) : '—';
+    if (r.department === 'warehouse') return d.wh_move ? getChoiceLabel('wh_move_list', d.wh_move) : '—';
     return '—';
   }
 
@@ -292,6 +298,17 @@
     if (r.subtype === 'gov_out_processed') return d.gov_out_subject || '';
     if (r.subtype === 'containers_need') return `${d.containers_beneficiary_unit || ''} — ${d.containers_needed_count || 0} حاوية | ${d.containers_book_content || ''}`;
     if (r.subtype === 'est_boq') return `${d.boq_beneficiary_unit || ''}${d.boq_value_syp ? ' — ' + formatNumber(d.boq_value_syp) + ' ل.س' : ''} | ${d.boq_book_content || ''}`;
+    if (r.department === 'fleet_repair') {
+      if (d.repair_request_type === 'maintenance') return `${getChoiceLabel('repair_cat_list', d.repair_category)} — ${d.repair_description || d.repair_fault_other || ''}`;
+      return `غيار زيت ${getChoiceLabel('oil_kind_list', d.oil_kind)} — ${d.oil_qty || 0} لتر`;
+    }
+    if (r.department === 'warehouse') {
+      const items = Array.isArray(d.wh_items) ? d.wh_items.map((item) => {
+        const name = item.wh_item === 'other' ? item.wh_item_other : getChoiceLabel('wh_item_list', item.wh_item);
+        return `${name || 'مادة'} (${item.wh_qty || 0} ${getChoiceLabel('wh_unit_list', item.wh_unit)})`;
+      }) : [];
+      return items.join(' | ');
+    }
     return '';
   }
 
@@ -320,7 +337,7 @@
 
   function getRecordImage(r) {
     const d = r.data || {};
-    return d.image_ao1xr29 || d.image_oy8os80 || d.int_mgr_image || d.leave_doc_image || d.gov_out_image || '';
+    return d.image_ao1xr29 || d.image_oy8os80 || d.int_mgr_image || d.leave_doc_image || d.gov_out_image || d.wh_doc || '';
   }
 
   function resolveRegionUnit(data, key, regionKey) {
@@ -397,7 +414,9 @@
       diwan: 'سجلات الصادر والوارد ومراسلات المدير الداخلية مع المرفقات.',
       hr: 'طلبات الإجازات الإدارية والساعية وسجل المهمات اليومية.',
       fleet: 'تتبع العدادات والساعات والمحروقات والمعايرة اليومية للآليات.',
-      hygiene: 'تعيين العمال، الإعانات، صادر المحافظة، الحاويات، والكشوف التقديرية.'
+      hygiene: 'تعيين العمال، الإعانات، صادر المحافظة، الحاويات، والكشوف التقديرية.',
+      fleet_repair: 'طلبات الصيانة وغيارات الزيت الخاصة بالآليات.',
+      warehouse: 'إدخال وإخراج المواد، المواد المكتبية والأصول والمستلزمات.'
     };
 
     $('deptGrid').innerHTML = window.KOBO_CHOICES.dept_list.map((d) => {
@@ -1163,9 +1182,132 @@
       }
     }
 
+    // --- 6. قسم إصلاح الآليات ---
+    else if (dept === 'fleet_repair') {
+      const repairVehicleNum = d.repair_vehicle ? getVehiclePlate(d.repair_vehicle) : '';
+      const sinceLast = d.oil_last_counter !== '' && d.oil_last_counter !== undefined &&
+        d.oil_current_counter !== '' && d.oil_current_counter !== undefined
+        ? Number(d.oil_current_counter) - Number(d.oil_last_counter)
+        : null;
+      html = `
+        <div class="form-section">
+          <div class="form-section-header"><h3>🔧 قسم إصلاح الآليات</h3></div>
+          <div class="form-section-body">
+            <div class="form-grid">
+              ${renderDateInput('repair_date', 'تاريخ الطلب:', { required: true, maxToday: true })}
+              ${renderTextInput('repair_requester', 'مقدم الطلب:', { required: true })}
+              ${renderSelect('repair_vehicle', 'اسم الآلية ونوعها:', 'vehicle_list', { required: true })}
+              <div class="field">
+                <label>رقم اللوحة (تلقائي)</label>
+                <div class="calc-banner" style="padding:10px 12px;"><strong class="ltr">${esc(repairVehicleNum || '— اختر الآلية —')}</strong></div>
+              </div>
+              ${renderRadioPills('repair_request_type', 'نوع الطلب:', 'repair_request_list', { required: true })}
+              ${d.repair_request_type === 'maintenance' ? `
+                ${renderSelect('repair_category', 'نوع الصيانة:', 'repair_cat_list', { required: true })}
+                ${d.repair_category === 'other' ? renderTextInput('repair_category_other', 'حدد نوع الصيانة:', { required: true }) : ''}
+                ${d.repair_category && d.repair_category !== 'other' ? (() => {
+                  const vals = Array.isArray(d.repair_faults) ? d.repair_faults : [];
+                  const items = window.KOBO_CHOICES.repair_fault_list.filter((x) => x.cat === d.repair_category || x.name === 'other');
+                  const pills = items.map((item) => `
+                    <label class="option-pill"><input type="checkbox" name="fld_repair_faults" data-kobo="repair_faults" data-multi="1" value="${esc(item.name)}" ${vals.includes(item.name) ? 'checked' : ''} /><span>${esc(item.label)}</span></label>
+                  `).join('');
+                  return fieldWrap({ name:'repair_faults', label:'ما هو العطل؟', required:true, hint:'اختر الأعطال المتاحة لنوع الصيانة المحدد.', span:2, content:`<div class="option-pills vertical">${pills}</div>` });
+                })() : ''}
+                ${Array.isArray(d.repair_faults) && d.repair_faults.includes('other') ? renderTextInput('repair_fault_other', 'حدد العطل الآخر:', { required: true }) : ''}
+                ${renderRadioPills('repair_can_move', 'هل الآلية قادرة على الحركة؟', 'yes_no_list', { required: true })}
+                ${renderTextarea('repair_description', 'شرح عن العطل:', { required: true })}
+              ` : ''}
+              ${d.repair_request_type === 'oil' ? `
+                ${renderSelect('oil_kind', 'الزيت المطلوب تبديله:', 'oil_kind_list', { required: true })}
+                ${d.oil_kind === 'other' ? renderTextInput('oil_kind_other', 'حدد نوع الزيت الآخر:', { required: true }) : ''}
+                ${renderSelect('oil_grade', 'درجة / مواصفة الزيت:', 'oil_grade_list', { required: true })}
+                ${d.oil_grade === 'other' ? renderTextInput('oil_grade_other', 'حدد الدرجة:', { required: true }) : ''}
+                ${renderNumberInput('oil_qty', 'كمية الزيت (لتر):', { required: true, min: 0.01 })}
+                ${renderCheckboxPills('oil_filters', 'الفلاتر المبدلة:', 'oil_filter_list', { hint: 'يمكن اختيار أكثر من فلتر.' })}
+                ${renderDateInput('oil_last_date', 'تاريخ آخر تبديل زيت:', { hint: 'اتركه فارغاً إذا لم يكن معروفاً', maxToday: true })}
+                ${renderNumberInput('oil_last_counter', 'قراءة العداد عند آخر تبديل (كم أو ساعة):', { isInteger: true, min: 0 })}
+                ${renderNumberInput('oil_current_counter', 'قراءة العداد الحالية (بنفس الوحدة):', { required: true, isInteger: true, min: 0 })}
+                ${sinceLast !== null ? `<div class="calc-banner ${sinceLast < 0 ? 'warning' : ''}"><span>المقطوع منذ آخر تبديل:</span><strong>${sinceLast} وحدة</strong></div>` : ''}
+                ${renderTextarea('oil_notes', 'ملاحظات:')}
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 7. قسم المستودع ---
+    else if (dept === 'warehouse') {
+      if (!Array.isArray(d.wh_items) || d.wh_items.length === 0) d.wh_items = [{}];
+      const itemCards = d.wh_items.map((item, index) => {
+        const filteredItems = (window.KOBO_CHOICES.wh_item_list || []).filter((x) => x.cat === item.wh_category || x.name === 'other');
+        const itemOptions = '<option value="">-- اختر المادة --</option>' + filteredItems.map((x) =>
+          `<option value="${esc(x.name)}" ${item.wh_item === x.name ? 'selected' : ''}>${esc(x.label)}</option>`
+        ).join('');
+        const categoryOptions = '<option value="">-- اختر التصنيف --</option>' + window.KOBO_CHOICES.wh_cat_list.map((x) =>
+          `<option value="${esc(x.name)}" ${item.wh_category === x.name ? 'selected' : ''}>${esc(x.label)}</option>`
+        ).join('');
+        const unitOptions = '<option value="">-- اختر الوحدة --</option>' + window.KOBO_CHOICES.wh_unit_list.map((x) =>
+          `<option value="${esc(x.name)}" ${item.wh_unit === x.name ? 'selected' : ''}>${esc(x.label)}</option>`
+        ).join('');
+        const stateOptions = '<option value="">-- اختر الحالة --</option>' + window.KOBO_CHOICES.wh_state_list.map((x) =>
+          `<option value="${esc(x.name)}" ${item.wh_state === x.name ? 'selected' : ''}>${esc(x.label)}</option>`
+        ).join('');
+        return `
+          <div class="subgroup-box" style="margin-bottom:12px;">
+            <div class="subgroup-title">📦 مادة ${index + 1}</div>
+            <div class="form-grid">
+              ${fieldWrap({ name:`wh_items_${index}_category`, label:'تصنيف المادة:', required:true, content:`<select id="fld_wh_items_${index}_category" data-wh-item-field="wh_category" data-wh-item-index="${index}">${categoryOptions}</select>` })}
+              ${fieldWrap({ name:`wh_items_${index}_item`, label:'المادة:', required:true, content:`<select id="fld_wh_items_${index}_item" data-wh-item-field="wh_item" data-wh-item-index="${index}">${itemOptions}</select>` })}
+              ${item.wh_item === 'other' ? fieldWrap({ name:`wh_items_${index}_item_other`, label:'اسم المادة:', required:true, content:`<input type="text" id="fld_wh_items_${index}_item_other" data-wh-item-field="wh_item_other" data-wh-item-index="${index}" value="${esc(item.wh_item_other || '')}" />` }) : ''}
+              ${fieldWrap({ name:`wh_items_${index}_unit`, label:'وحدة القياس:', required:true, content:`<select id="fld_wh_items_${index}_unit" data-wh-item-field="wh_unit" data-wh-item-index="${index}">${unitOptions}</select>` })}
+              ${fieldWrap({ name:`wh_items_${index}_qty`, label:'الكمية:', required:true, content:`<input type="number" min="0.01" step="any" id="fld_wh_items_${index}_qty" data-wh-item-field="wh_qty" data-wh-item-index="${index}" value="${esc(item.wh_qty || '')}" />` })}
+              ${fieldWrap({ name:`wh_items_${index}_state`, label:'الحالة:', required:true, content:`<select id="fld_wh_items_${index}_state" data-wh-item-field="wh_state" data-wh-item-index="${index}">${stateOptions}</select>` })}
+            </div>
+            ${d.wh_items.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="removeWarehouseItem(${index})">حذف هذه المادة</button>` : ''}
+          </div>
+        `;
+      }).join('');
+      html = `
+        <div class="form-section">
+          <div class="form-section-header"><h3>📦 قسم المستودع</h3></div>
+          <div class="form-section-body">
+            <div class="form-grid">
+              ${renderDateInput('wh_date', 'التاريخ:', { required: true, maxToday: true })}
+              ${renderRadioPills('wh_move', 'نوع الحركة:', 'wh_move_list', { required: true })}
+              ${renderSelect('wh_giver', 'المُسلِّم:', 'wh_party_list', { required: true })}
+              ${d.wh_giver === 'other' ? renderTextInput('wh_giver_other', 'اسم المُسلِّم:', { required: true }) : ''}
+              ${renderSelect('wh_taker', 'المستلم:', 'wh_party_list', { required: true })}
+              ${d.wh_taker === 'other' ? renderTextInput('wh_taker_other', 'اسم المستلم:', { required: true }) : ''}
+              ${d.wh_move === 'out' ? renderSelect('wh_section', 'القسم المستلم للمواد:', 'wh_section_list', { required: true }) : ''}
+              ${renderImageInput('wh_doc', 'صورة عن الطلب أو الفاتورة:', { required: true })}
+            </div>
+            <div class="subgroup-box mt-3">
+              <div class="subgroup-title">المواد</div>
+              ${itemCards}
+              <button type="button" class="btn btn-outline btn-sm" onclick="addWarehouseItem()">➕ إضافة مادة أخرى</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     container.innerHTML = html;
     bindDynamicFormEvents();
   }
+
+  window.addWarehouseItem = function () {
+    if (!Array.isArray(state.formData.wh_items)) state.formData.wh_items = [];
+    state.formData.wh_items.push({});
+    renderDynamicForm();
+  };
+
+  window.removeWarehouseItem = function (index) {
+    if (!Array.isArray(state.formData.wh_items)) return;
+    state.formData.wh_items.splice(index, 1);
+    if (state.formData.wh_items.length === 0) state.formData.wh_items = [{}];
+    renderDynamicForm();
+  };
 
   function computeFleetCalculations(d) {
     const day = getArabicDayName(d.fleet_date);
@@ -1212,7 +1354,8 @@
     'fleet_hr_start', 'fleet_hr_end', 'fleet_fuel_qty', 'fleet_fuel_source',
     'hygiene_record_type', 'worker_source_entity', 'name_region_worker',
     'grant_source_entity', 'name_region_grant', 'gov_out_destination', 'name_region_gov_out',
-    'containers_source_entity', 'name_region_containers', 'boq_source_entity', 'name_region_boq'
+    'containers_source_entity', 'name_region_containers', 'boq_source_entity', 'name_region_boq',
+    'repair_request_type', 'repair_category', 'oil_kind', 'oil_grade'
   ]);
 
   function bindDynamicFormEvents() {
@@ -1245,6 +1388,18 @@
           renderDynamicForm();
         });
       }
+    });
+
+    container.querySelectorAll('[data-wh-item-field]').forEach((el) => {
+      const index = Number(el.dataset.whItemIndex);
+      const field = el.dataset.whItemField;
+      const evtName = el.tagName === 'SELECT' ? 'change' : 'input';
+      el.addEventListener(evtName, () => {
+        if (!Array.isArray(state.formData.wh_items)) state.formData.wh_items = [];
+        if (!state.formData.wh_items[index]) state.formData.wh_items[index] = {};
+        state.formData.wh_items[index][field] = el.value;
+        if (field === 'wh_category' || field === 'wh_item') renderDynamicForm();
+      });
     });
 
     // Image handlers (resize to max 2048px)
@@ -1440,6 +1595,60 @@
       }
       if (d.fleet_trips_count !== '' && d.fleet_trips_count !== undefined && Number(d.fleet_trips_count) < 0) {
         errors.push(['fleet_trips_count', 'عدد النقلات يجب أن يكون صفر أو أكثر.']);
+      }
+    } else if (dept === 'fleet_repair') {
+      reqText('repair_date', 'تاريخ الطلب');
+      checkDateNotFuture('repair_date');
+      reqText('repair_requester', 'مقدم الطلب');
+      reqText('repair_vehicle', 'اسم الآلية ونوعها');
+      reqText('repair_request_type', 'نوع الطلب');
+      if (d.repair_request_type === 'maintenance') {
+        reqText('repair_category', 'نوع الصيانة');
+        if (d.repair_category === 'other') reqText('repair_category_other', 'حدد نوع الصيانة');
+        reqMulti('repair_faults', 'ما هو العطل');
+        if (Array.isArray(d.repair_faults) && d.repair_faults.includes('other')) reqText('repair_fault_other', 'حدد العطل الآخر');
+        reqText('repair_can_move', 'هل الآلية قادرة على الحركة');
+        reqText('repair_description', 'شرح عن العطل');
+      } else if (d.repair_request_type === 'oil') {
+        reqText('oil_kind', 'الزيت المطلوب تبديله');
+        if (d.oil_kind === 'other') reqText('oil_kind_other', 'حدد نوع الزيت الآخر');
+        reqText('oil_grade', 'درجة / مواصفة الزيت');
+        if (d.oil_grade === 'other') reqText('oil_grade_other', 'حدد الدرجة');
+        if (reqText('oil_qty', 'كمية الزيت')) {
+          if (Number(d.oil_qty) <= 0) errors.push(['oil_qty', 'أدخل كمية أكبر من صفر.']);
+        }
+        if (d.oil_last_date && d.repair_date && d.oil_last_date > d.repair_date) {
+          errors.push(['oil_last_date', 'يجب ألا يكون تاريخ آخر تبديل زيت بعد تاريخ الطلب.']);
+        }
+        reqText('oil_current_counter', 'قراءة العداد الحالية');
+        if (d.oil_last_counter !== '' && d.oil_last_counter !== undefined &&
+            d.oil_current_counter !== '' && d.oil_current_counter !== undefined &&
+            Number(d.oil_current_counter) < Number(d.oil_last_counter)) {
+          errors.push(['oil_current_counter', 'العداد الحالي يجب ألا يقل عن قراءة آخر تبديل.']);
+        }
+      }
+    } else if (dept === 'warehouse') {
+      reqText('wh_date', 'التاريخ');
+      checkDateNotFuture('wh_date');
+      reqText('wh_move', 'نوع الحركة');
+      reqText('wh_giver', 'المُسلِّم');
+      if (d.wh_giver === 'other') reqText('wh_giver_other', 'اسم المُسلِّم');
+      reqText('wh_taker', 'المستلم');
+      if (d.wh_taker === 'other') reqText('wh_taker_other', 'اسم المستلم');
+      if (d.wh_move === 'out') reqText('wh_section', 'القسم المستلم للمواد');
+      if (!d.wh_doc) errors.push(['wh_doc', 'صورة عن الطلب أو الفاتورة إجباريّة.']);
+      if (!Array.isArray(d.wh_items) || d.wh_items.length === 0) {
+        errors.push(['wh_items_0_category', 'يجب إضافة مادة واحدة على الأقل.']);
+      } else {
+        d.wh_items.forEach((item, index) => {
+          if (!item.wh_category) errors.push([`wh_items_${index}_category`, 'تصنيف المادة إجباري.']);
+          if (!item.wh_item) errors.push([`wh_items_${index}_item`, 'المادة إجبارية.']);
+          if (item.wh_item === 'other' && !String(item.wh_item_other || '').trim()) errors.push([`wh_items_${index}_item_other`, 'اسم المادة إجباري.']);
+          if (!item.wh_unit) errors.push([`wh_items_${index}_unit`, 'وحدة القياس إجباريّة.']);
+          const qty = Number(item.wh_qty);
+          if (!item.wh_qty || !Number.isFinite(qty) || qty <= 0) errors.push([`wh_items_${index}_qty`, 'الكمية يجب أن تكون أكبر من صفر.']);
+          if (!item.wh_state) errors.push([`wh_items_${index}_state`, 'حالة المادة إجباريّة.']);
+        });
       }
     } else if (dept === 'hygiene') {
       reqText('hygiene_record_type', 'نوع المعاملة في قسم النظافة');
@@ -1861,6 +2070,44 @@
       add('تاريخ تحريره', d.boq_draft_date);
       add('محتوى الكتاب', d.boq_book_content, true);
       add('ملاحظات', d.boq_notes, true);
+    } else if (r.department === 'fleet_repair') {
+      add('تاريخ الطلب', d.repair_date);
+      add('مقدم الطلب', d.repair_requester);
+      add('اسم الآلية ونوعها', getChoiceLabel('vehicle_list', d.repair_vehicle), false, true);
+      add('رقم اللوحة (تلقائي)', d.repair_vehicle ? getVehiclePlate(d.repair_vehicle) : '');
+      add('نوع الطلب', getChoiceLabel('repair_request_list', d.repair_request_type));
+      if (d.repair_request_type === 'maintenance') {
+        add('نوع الصيانة', d.repair_category === 'other' ? d.repair_category_other : getChoiceLabel('repair_cat_list', d.repair_category));
+        add('الأعطال', getMultiLabels('repair_fault_list', d.repair_faults), true);
+        add('العطل الآخر', d.repair_fault_other);
+        add('هل الآلية قادرة على الحركة؟', getChoiceLabel('yes_no_list', d.repair_can_move));
+        add('شرح عن العطل', d.repair_description, true);
+      } else if (d.repair_request_type === 'oil') {
+        add('الزيت المطلوب تبديله', d.oil_kind === 'other' ? d.oil_kind_other : getChoiceLabel('oil_kind_list', d.oil_kind));
+        add('درجة / مواصفة الزيت', d.oil_grade === 'other' ? d.oil_grade_other : getChoiceLabel('oil_grade_list', d.oil_grade));
+        add('كمية الزيت', d.oil_qty ? `${d.oil_qty} لتر` : '');
+        add('الفلاتر المبدلة', getMultiLabels('oil_filter_list', d.oil_filters), true);
+        add('تاريخ آخر تبديل زيت', d.oil_last_date);
+        add('قراءة العداد عند آخر تبديل', d.oil_last_counter);
+        add('قراءة العداد الحالية', d.oil_current_counter);
+        if (d.oil_last_counter !== '' && d.oil_current_counter !== '' && d.oil_last_counter !== undefined && d.oil_current_counter !== undefined) {
+          add('المقطوع منذ آخر تبديل', `${Number(d.oil_current_counter) - Number(d.oil_last_counter)} وحدة`, false, true);
+        }
+        add('ملاحظات', d.oil_notes, true);
+      }
+    } else if (r.department === 'warehouse') {
+      add('التاريخ', d.wh_date);
+      add('نوع الحركة', getChoiceLabel('wh_move_list', d.wh_move), false, true);
+      add('المُسلِّم', d.wh_giver === 'other' ? d.wh_giver_other : getChoiceLabel('wh_party_list', d.wh_giver));
+      add('المستلم', d.wh_taker === 'other' ? d.wh_taker_other : getChoiceLabel('wh_party_list', d.wh_taker));
+      add('القسم المستلم للمواد', getChoiceLabel('wh_section_list', d.wh_section));
+      if (Array.isArray(d.wh_items)) {
+        d.wh_items.forEach((item, index) => {
+          const itemName = item.wh_item === 'other' ? item.wh_item_other : getChoiceLabel('wh_item_list', item.wh_item);
+          add(`المادة ${index + 1}`, `${getChoiceLabel('wh_cat_list', item.wh_category)} — ${itemName || '—'} — ${item.wh_qty || 0} ${getChoiceLabel('wh_unit_list', item.wh_unit)} — حالة: ${getChoiceLabel('wh_state_list', item.wh_state)}`, true);
+        });
+      }
+      add('صورة عن الطلب أو الفاتورة', d.wh_doc, true, false, true);
     }
 
     return rows;
@@ -2289,6 +2536,42 @@
           const ben = d.grant_beneficiary_unit || d.containers_beneficiary_unit || d.boq_beneficiary_unit || '';
           const notes = d.worker_notes || d.grant_notes || d.gov_out_notes || d.containers_notes || d.boq_notes || '';
           return [r.id, getSubtypeLabel(r), getRecordRef(r), getRecordDate(r), ben, getRecordSummary(r), val, getRecordStatusInfo(r).label, notes];
+        })
+      ));
+    }
+
+    // 9. إصلاح الآليات
+    const repairRecs = records.filter((r) => r.department === 'fleet_repair');
+    if (repairRecs.length) {
+      sheets.push(buildWorksheetXml('إصلاح الآليات',
+        ['المعرف', 'التاريخ', 'مقدم الطلب', 'الآلية', 'رقم اللوحة', 'نوع الطلب', 'نوع الصيانة', 'الأعطال', 'العطل الآخر', 'قادرة على الحركة', 'شرح العطل', 'الزيت', 'الدرجة', 'الكمية', 'الفلاتر', 'تاريخ آخر تبديل', 'العداد السابق', 'العداد الحالي', 'المقطوع', 'ملاحظات'],
+        repairRecs.map((r) => {
+          const d = r.data;
+          const since = d.oil_last_counter !== '' && d.oil_current_counter !== '' && d.oil_last_counter !== undefined && d.oil_current_counter !== undefined
+            ? Number(d.oil_current_counter) - Number(d.oil_last_counter) : '';
+          return [r.id, d.repair_date, d.repair_requester, getChoiceLabel('vehicle_list', d.repair_vehicle), d.repair_vehicle ? getVehiclePlate(d.repair_vehicle) : '',
+            getChoiceLabel('repair_request_list', d.repair_request_type), d.repair_category === 'other' ? d.repair_category_other : getChoiceLabel('repair_cat_list', d.repair_category),
+            getMultiLabels('repair_fault_list', d.repair_faults), d.repair_fault_other, getChoiceLabel('yes_no_list', d.repair_can_move), d.repair_description,
+            d.oil_kind === 'other' ? d.oil_kind_other : getChoiceLabel('oil_kind_list', d.oil_kind), d.oil_grade === 'other' ? d.oil_grade_other : getChoiceLabel('oil_grade_list', d.oil_grade),
+            d.oil_qty, getMultiLabels('oil_filter_list', d.oil_filters), d.oil_last_date, d.oil_last_counter, d.oil_current_counter, since, d.oil_notes];
+        })
+      ));
+    }
+
+    // 10. المستودع
+    const warehouseRecs = records.filter((r) => r.department === 'warehouse');
+    if (warehouseRecs.length) {
+      sheets.push(buildWorksheetXml('المستودع',
+        ['المعرف', 'التاريخ', 'نوع الحركة', 'المُسلِّم', 'المستلم', 'القسم المستلم', 'المواد', 'صورة الطلب'],
+        warehouseRecs.map((r) => {
+          const d = r.data;
+          const giver = d.wh_giver === 'other' ? d.wh_giver_other : getChoiceLabel('wh_party_list', d.wh_giver);
+          const taker = d.wh_taker === 'other' ? d.wh_taker_other : getChoiceLabel('wh_party_list', d.wh_taker);
+          const items = Array.isArray(d.wh_items) ? d.wh_items.map((item) => {
+            const name = item.wh_item === 'other' ? item.wh_item_other : getChoiceLabel('wh_item_list', item.wh_item);
+            return `${getChoiceLabel('wh_cat_list', item.wh_category)}: ${name} (${item.wh_qty} ${getChoiceLabel('wh_unit_list', item.wh_unit)}, ${getChoiceLabel('wh_state_list', item.wh_state)})`;
+          }).join(' | ') : '';
+          return [r.id, d.wh_date, getChoiceLabel('wh_move_list', d.wh_move), giver, taker, getChoiceLabel('wh_section_list', d.wh_section), items, d.wh_doc ? 'مرفقة' : ''];
         })
       ));
     }
